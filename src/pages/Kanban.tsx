@@ -1,22 +1,59 @@
-import { tasks } from "../data/mockData";
-import KanbanColumn from "../components/Kanban/KanbanColumn";
+// src/pages/Kanban.tsx
+import { useState } from "react";
+import KanbanBoard from "../components/Kanban/KanbanBoard"; // Ścieżka do Twojego nowego komponentu
+import { useTasks } from "../context/TaskContext"; // Ścieżka do Twojego hooka
+import TaskModal from "../components/ui/TaskModal";
+import { EmptyKanban } from "../components/ui/EmptyStates";
 
-function Kanban() {
-  const todo = tasks.filter((t) => t.status === "todo");
-  const inProgress = tasks.filter((t) => t.status === "inprogress");
-  const done = tasks.filter((t) => t.status === "done");
+const Kanban = () => {
+  interface Workspace {
+    id: string;
+    name: string;
+  }
+  const [activeWorkspace] = useState<Workspace>();
+
+  // POBIERAMY DANE TUTAJ
+  const { tasks } = useTasks();
+
+  // Stany dla modali (edycja/dodawanie)
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [taskToEdit, setTaskToEdit] = useState<any>(null);
+
+  const handleEditClick = (task: any) => {
+    setTaskToEdit(task);
+    setIsModalOpen(true);
+  };
+
+  const handleAddNew = () => {
+    setTaskToEdit(null);
+    setIsModalOpen(true);
+  };
 
   return (
-    <div className="space-y-6">
-      <h2 className="text-2xl font-bold">Kanban Board</h2>
-
-      <div className="grid grid-cols-3 gap-6">
-        <KanbanColumn title="To Do" tasks={todo} />
-        <KanbanColumn title="In Progress" tasks={inProgress} />
-        <KanbanColumn title="Done" tasks={done} />
-      </div>
+    <div className="min-h-screen bg-dark">
+      {tasks.length === 0 ? (
+        <EmptyKanban />
+      ) : (
+        <div>
+          {/* Przekazujemy tasks do komponentu tablicy */}
+          <KanbanBoard
+            tasks={tasks}
+            onEditTask={handleEditClick}
+            onAddTask={handleAddNew}
+          />
+        </div>
+      )}
+      {/* Modal, który obsługuje zarówno edycję jak i dodawanie */}
+      {isModalOpen && (
+        <TaskModal
+          isOpen={true}
+          taskToEdit={taskToEdit}
+          onClose={() => setIsModalOpen(false)}
+          workspaceId={activeWorkspace?.id}
+        />
+      )}
     </div>
   );
-}
+};
 
 export default Kanban;

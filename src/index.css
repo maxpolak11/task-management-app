@@ -1,43 +1,82 @@
-:root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap");
+@import "tailwindcss";
 
-  --sans: system-ui, "Segoe UI", Roboto, sans-serif;
-  --heading: system-ui, "Segoe UI", Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@theme {
+  --color-primary: #ad46ff;
+  --color-primary-dark: #9810fa;
+  /*--color-primary: #6544f7;
+  --color-primary-dark: color-mix(in srgb, var(--color-primary), black 10%);
+  */
+  --color-green: #47c672;
+  --color-blue: #2989ee;
+  --color-red: #f95856;
+  --color-yellow: #fbc64f;
+  --color-dark: #0b0c10;
+  --color-dark-gray: #12121a;
+  --color-gray: #1f1f2e;
+  --color-light-gray: #cccccc;
+  --color-light-white: #f8fafc;
+  --font-sans:
+    "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
+/* W v4 musisz ręcznie powiedzieć, że klasa .dark aktywuje wariant dark */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  h1 {
+    @apply text-dark dark:text-white text-2xl font-bold;
+  }
+  .card {
+    @apply bg-dark-gray;
+    &.empty {
+      @apply rounded-3xl border-2 border-dashed dark:border-gray border-light-gray;
+    }
+  }
+  p {
+    @apply text-dark-gray dark:text-light-gray;
+  }
+}
+
+*,
+::after,
+::before {
   box-sizing: border-box;
 }
 
-body {
+html {
   margin: 0;
+  padding: 0;
+  height: 100%; /* Pozwala na przekazanie 100% wysokości do #root */
+}
+
+body {
+  padding: 24px;
+  background-color: var(--color-dark);
+  min-height: 100vh; /* Rezerwuje minimum cały ekran */
+  display: flex;
+  flex-direction: column;
+  @apply font-sans;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1; /* Rozciąga #root na całą dostępną wysokość body */
+  width: 100%; /* Zajmuje całą dostępną szerokość body */
+  align-items: center; /* Centruje dzieci (czyli #content) w poziomie */
+}
+
+#content {
+  flex-grow: 1;
+  width: 100%; /* Rozciągaj się do 100% rodzica... */
+  max-width: 1120px;
+  margin: 0 auto;
+  border: 1px solid var(--color-gray);
+  border-radius: 0.5rem; /* rounded-lg */
+}
+
+html.light body {
+  background-color: var(--color-light-white);
 }
