@@ -1,28 +1,23 @@
 import { useState } from "react";
-import { useTasks } from "../context/TaskContext";
-import TaskModal from "../components/ui/TaskModal";
+import { useOutletContext } from "react-router-dom";
+
 import { STATUS_STYLES } from "../constants/statusStyles";
-import { EmptyState } from "../components/ui/EmptyStates";
+import {
+  type openTaskModalContext,
+  useAppData,
+} from "../context/AppDataProvider";
+import Header from "../layout/Header";
+import { EmptyState } from "../ui/EmptyStates";
+
+type Filter = "all" | "todo" | "inprogress" | "review" | "done";
 
 function Tasks() {
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [filter, setFilter] = useState<
-    "all" | "todo" | "inprogress" | "review" | "done"
-  >("all");
-  const { tasks } = useTasks();
-
-  interface Workspace {
-    id: string;
-    name: string;
-  }
-
-  const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
-  const [activeWorkspace] = useState<Workspace>();
+  const { tasks, appDataLoading } = useAppData();
+  const [filter, setFilter] = useState<Filter>("all");
 
   const filteredTasks =
     filter === "all" ? tasks : tasks.filter((t) => t.status === filter);
 
-  // Filtry zgodne z obrazkiem
   const filterOptions = [
     { id: "all", label: "All" },
     { id: "todo", label: "To Do" },
@@ -32,51 +27,46 @@ function Tasks() {
   ];
 
   // Add / Edit Modal State
-  const [modalData, setModalData] = useState<{ open: boolean; task: any }>({
-    open: false,
-    task: null,
-  });
 
-  if (tasks.length === 0) {
-    return <EmptyState type="tasks" onAction={() => setIsModalOpen(true)} />;
+  const { openTaskModal } = useOutletContext<openTaskModalContext>();
+
+  if (appDataLoading) {
+    return;
+  } else if (tasks.length === 0) {
+    return (
+      <>
+        <EmptyState type="tasks" onAction={() => openTaskModal()} />
+      </>
+    );
   } else {
     return (
       <>
-        {/* HEADER: Tytuł i przycisk obok siebie */}
-        <div className="flex justify-between items-center mb-8">
-          <h2 className="text-xl font-medium text-white">My Tasks</h2>
-          <button
-            onClick={() => setModalData({ open: true, task: null })}
-            className="bg-primary hover:bg-primary-dark text-white px-5 py-2 rounded-lg font-medium transition-all flex items-center gap-2 shadow-lg shadow-indigo-500/20 text-md cursor-pointer"
-          >
-            <span className="text-xl">+</span> New Task
-          </button>
-        </div>
+        <Header heading="My Tasks" />
         <div className="gap-6">
-          {/* TABS/FILTERS: Stylizowane na linki z linią */}
-          <div className="flex border-b border-dark-gray mb-6">
+          {/* TABS/FILTERS */}
+          <div className="flex border-b  mb-6 border-border dark:border-dark-border">
             {filterOptions.map((f) => (
               <button
                 key={f.id}
-                onClick={() => setFilter(f.id as any)}
+                onClick={() => setFilter(f.id as Filter)}
                 className={`pb-4 px-4 text-sm font-medium transition-all relative cursor-pointer ${
                   filter === f.id
-                    ? "text-white"
-                    : "text-light-gray hover:text-white"
+                    ? "text-text dark:text-dark-text"
+                    : "text-muted hover:text-text dark:text-dark-muted dark:hover:text-dark-text"
                 }`}
               >
                 {f.label}
                 {filter === f.id && (
-                  <div className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-full" />
+                  <div className="absolute bottom-0 left-0 w-full h-0.5 rounded-full bg-primary dark:bg-dark-primary" />
                 )}
               </button>
             ))}
           </div>
 
-          {/* TABLE HEADER: Nagłówki kolumn */}
+          {/* TABLE HEADER: Column headers */}
           <div
-            className={`grid grid-cols-[2fr_1fr_1.5fr_1fr] px-4 py-4 text-sm font-medium bg-dark-gray border border-dark-gray
-  rounded-t-xl 
+            className={`grid grid-cols-[2fr_1fr_1.5fr_1fr] px-4 py-4 text-sm font-medium border
+  rounded-t-xl bg-surface border-border dark:bg-dark-surface dark:border-dark-border
   ${filteredTasks.length > 0 ? "rounded-b-none " : "rounded-b-xl"}
 `}
           >
@@ -86,54 +76,56 @@ function Tasks() {
             <div className="text-center">Status</div>
           </div>
 
-          {/* LISTA ZADAŃ */}
+          {/* Task List */}
           <div className="">
             {filteredTasks.map((task, index) => (
               <div
                 key={task.id}
-                onClick={() => setModalData({ open: true, task: task })}
+                onClick={() => openTaskModal(task)}
                 className={`
         grid grid-cols-[2fr_1fr_1.5fr_1fr] items-center px-4 py-4 
-        hover:bg-dark-gray/900 transition-colors group
-        border-x border-gray bg-dark-gray cursor-pointer
+        transition-colors group
+        border-x cursor-pointer border-border bg-surface dark:border-dark-border dark:bg-dark-surface hover:bg-bg dark:hover:bg-dark-bg
         ${index === filteredTasks.length - 1 ? "rounded-b-lg border-b" : "border-b border-gray"}
       `}
               >
-                {/* Nazwa Taska */}
-                <div className="text-white font-normal text-sm">
-                  {task.title}
-                </div>
+                {/* Task Title */}
+                <div className="text-sm">{task.title}</div>
 
-                {/* Priorytet z kolorem */}
+                {/* Priority */}
                 <div
-                  className={`text-center text-sm font-normal ${
+                  className={`text-center text-sm ${
                     task.priority === "High"
-                      ? "text-red"
+                      ? "red-text"
                       : task.priority === "Medium"
-                        ? "text-yellow"
-                        : "text-green"
+                        ? "yellow-text"
+                        : "green-text"
                   }`}
                 >
                   {task.priority}
                 </div>
 
-                {/* Data */}
-                <div className="text-center text-sm text-white">
-                  {new Date(task.due_date).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                  })}
+                {/* Due Date */}
+                <div className="text-center text-sm">
+                  {task.due_date && (
+                    <span>
+                      {new Date(task.due_date).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                      })}
+                    </span>
+                  )}
                 </div>
 
-                {/* Status jako badge (pill) */}
+                {/* Status as badge (pill) */}
                 <div className="flex justify-center">
                   {(() => {
                     const style =
                       STATUS_STYLES[task.status] || STATUS_STYLES.todo;
                     return (
                       <span
-                        className={`flex text-sm items-center gap-2 px-3 py-1 rounded-lg border bg-gray border-gray ${style.text} w-fit`}
+                        className={`flex text-sm items-center gap-2 px-3 py-1 rounded-lg border ${style.text} w-fit`}
                       >
                         {/* Tekst statusu */}
                         {style.label}
@@ -145,37 +137,35 @@ function Tasks() {
             ))}
           </div>
 
-          {/* PAGINACJA: Na dole strony */}
-          <div className="flex justify-between items-center pt-6 px-4 text-sm text-light-gray">
+          {/* Pagination - for later */}
+          <div className="flex justify-between items-center pt-4 px-4 text-sm">
             <div>
               Showing 1 to {filteredTasks.length} of {tasks.length} tasks
             </div>
+            {/*}
             <div className="flex gap-2">
-              <button className="p-2 hover:text-white">&lt;</button>
+              <button className="p-2 hover:text-primary dark:hover:text-dark-primary">
+                &lt;
+              </button>
               {[1, 2, 3, 4, 5].map((page) => (
                 <button
                   key={page}
                   className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${
                     page === 1
-                      ? "bg-indigo-600 text-white"
-                      : "hover:bg-slate-800"
+                      ? "bg-primary text-white"
+                      : "hover:bg-text hover:text-bg dark:hover:bg-dark-text dark:hover:text-dark-bg"
                   }`}
                 >
                   {page}
                 </button>
               ))}
-              <button className="p-2 hover:text-white">&gt;</button>
+              <button className="p-2 hover:text-primary dark:hover:text-dark-primary">
+                &gt;
+              </button>
             </div>
+            {*/}
           </div>
         </div>
-        {modalData.open && (
-          <TaskModal
-            taskToEdit={modalData.task}
-            onClose={() => setModalData({ open: false, task: null })}
-            isOpen={isTaskModalOpen}
-            workspaceId={activeWorkspace?.id}
-          />
-        )}
       </>
     );
   }

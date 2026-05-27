@@ -10,11 +10,12 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
-  // 1. Inicjalizacja: Sprawdź localStorage, jeśli pusto - daj 'system'
+  // Check localStorage, if empty set system
   const [theme, setTheme] = useState<ThemeType>(() => {
     return (localStorage.getItem("theme") as ThemeType) || "system";
   });
 
+  // on theme change, set html tag
   useEffect(() => {
     const root = window.document.documentElement; // Tag <html>
 
@@ -22,6 +23,7 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
     const applyTheme = () => {
       root.classList.remove("light", "dark");
 
+      // Check system preference dark/light
       if (theme === "system") {
         const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
           .matches
@@ -32,13 +34,14 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
         root.classList.add(theme);
       }
 
-      // Zapisz wybór w localStorage
+      // save in localStorage
       localStorage.setItem("theme", theme);
     };
 
+    // apply
     applyTheme();
 
-    // Słuchaj zmian systemowych (jeśli wybrano 'system')
+    // if theme is system, listen for its changes
     if (theme === "system") {
       const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
       const handleChange = () => applyTheme();
@@ -54,6 +57,7 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useTheme = () => {
   const context = useContext(ThemeContext);
   if (!context) throw new Error("useTheme must be used within ThemeProvider");

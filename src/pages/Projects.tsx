@@ -1,12 +1,15 @@
 // src/components/ProjectsPage.jsx
-import { useState, useEffect } from "react";
-import { Folder, MoreVertical, Lock } from "lucide-react";
-import { EmptyState } from "../components/ui/EmptyStates";
-import { supabase } from "../lib/supabase";
+import { Folder, Lock, MoreVertical } from "lucide-react";
+import { useState } from "react";
+
+import { useAppData } from "../context/AppDataProvider";
+import Header from "../layout/Header";
+import Button from "../ui/Button";
+import { EmptyState } from "../ui/EmptyStates";
 
 type ProjectCardProps = {
   title: string;
-  tasks: number;
+  tasks: string;
   progress: number;
   members: string[];
   isPrivate: boolean;
@@ -20,35 +23,37 @@ const ProjectCard = ({
   isPrivate = false,
 }: ProjectCardProps) => {
   return (
-    <div className="bg-[#1a1c26] border border-gray-800 p-5 rounded-2xl hover:border-purple-500/50 transition-all cursor-pointer group shadow-lg">
+    <div className="border p-5 rounded-2xl transition-all cursor-pointer group shadow-lg border-border dark:border-dark-border bg-surface dark:bg-dark-surface hover:border-primary dark:hover:border-dark-primary">
       <div className="flex justify-between items-start mb-6">
         <div
           className={`w-12 h-12 rounded-xl flex items-center justify-center ${isPrivate ? "bg-emerald-500/20 text-emerald-500" : "bg-purple-600/20 text-purple-500"}`}
         >
           {isPrivate ? <Lock size={22} /> : <Folder size={22} />}
         </div>
-        <button className="text-gray-500 hover:text-white transition-colors">
+        <button className="transition-colors text-muted hover:text-text dark:text-dark-muted dark:hover:text-bg">
           <MoreVertical size={20} />
         </button>
       </div>
 
-      <h3 className="text-white font-bold text-lg mb-1">{title}</h3>
-      <p className="text-gray-500 text-sm mb-6">{tasks} zadań w toku</p>
+      <h3 className="mb-1">{title}</h3>
+      <p className="text-sm mb-6 text-muted dark:text-dark-muted">{tasks}</p>
 
       <div className="space-y-3 mb-6">
         <div className="flex justify-between text-xs font-medium">
-          <span className="text-gray-400">Postęp</span>
-          <span className="text-purple-400">{progress}%</span>
+          <span className="text-muted dark:text-dark-muted">Progress</span>
+          <span className="text-primary dark:text-dark-primary">
+            {progress}%
+          </span>
         </div>
-        <div className="w-full bg-gray-800 h-2 rounded-full overflow-hidden">
+        <div className="w-full h-2 rounded-full overflow-hidden bg-bg dark:bg-dark-bg">
           <div
-            className={`h-full transition-all duration-500 ${isPrivate ? "bg-emerald-500" : "bg-purple-600"}`}
+            className={`h-full transition-all duration-500 ${isPrivate ? "bg-green" : "bg-primary dark:bg-dark-primary"}`}
             style={{ width: `${progress}%` }}
           />
         </div>
       </div>
 
-      <div className="flex items-center justify-between pt-4 border-t border-gray-800">
+      <div className="flex items-center justify-between pt-4 border-t border-border dark:border-dark-border">
         <div className="flex -space-x-2">
           {members.map((m, i) => (
             <img
@@ -73,97 +78,52 @@ const ProjectCard = ({
 };
 
 export default function ProjectsPage() {
-  const [loading, setLoading] = useState(true);
+  const [, setIsModalOpen] = useState(false);
+  const { projects, appDataLoading } = useAppData();
 
-  const { activeWorkspace } = useWorkspace();
-  useEffect(() => {
-    if (!activeWorkspace) return;
+  if (appDataLoading) return;
 
-    fetchProjects();
-  }, [activeWorkspace]);
-
-  interface Project {
-    id: string;
-    name: string;
-  }
-  const [projects, setProjects] = useState<Project[]>([]);
-
-  useEffect(() => {
-    const fetchWorkspaces = async () => {
-      setLoading(true);
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (user) {
-        const { data, error } = await supabase
-          .from("projects")
-          .select("*")
-          .eq("owner_id", user.id)
-          .eq("workspace_id", activeWorkspace);
-        console.log(
-          "Projects from " + user.id + ", workspace id = " + activeWorkspace[0],
-        );
-        if (data) {
-          console.log(
-            "Projects from " + user.id + ", workspace id = " + activeWorkspace,
-          );
-          setProjects(data);
-          // Ustawiamy pierwszy jako aktywny, jeśli nic nie jest wybrane
-        } else {
-          console.log(error);
-        }
-      }
-    };
-    fetchWorkspaces();
-  }, []);
-
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  if (projects.length === 0) {
+  if (!projects[0]) {
     return <EmptyState type="projects" onAction={() => setIsModalOpen(true)} />;
   } else {
     return (
-      <div>
-        {/* HEADER: Tytuł i przycisk obok siebie */}
-        <div className="flex justify-between items-center mb-8">
-          <h2 className="text-xl font-medium text-white">Projects</h2>
-          <button className="bg-primary hover:bg-primary-dark text-white px-5 py-2 rounded-lg font-medium transition-all flex items-center gap-2 shadow-lg shadow-indigo-500/20 text-md cursor-pointer">
-            <span className="text-xl">+</span> New Project
-          </button>
-        </div>
+      <>
+        <Header heading="Projects" />
         <div className="grid grid-cols-3 gap-6">
           {/* Twoje karty projektów */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <ProjectCard
-              title="Redesign Landing Page"
-              tasks={12}
-              progress={65}
-              isPrivate
-              members={[
-                "https://i.pravatar.cc/150?u=1",
-                "https://i.pravatar.cc/150?u=2",
-              ]}
-            />
-            <ProjectCard
-              title="Moje Notatki"
-              tasks={4}
-              progress={20}
-              isPrivate
-              members={["https://i.pravatar.cc/150?u=3"]}
-            />
-            <ProjectCard
-              title="Backend API"
-              tasks={24}
-              progress={85}
-              isPrivate
-              members={[
-                "https://i.pravatar.cc/150?u=4",
-                "https://i.pravatar.cc/150?u=5",
-                "https://i.pravatar.cc/150?u=6",
-              ]}
+          {projects.map((project) => {
+            return (
+              <ProjectCard
+                key={project.id}
+                title={project.name}
+                tasks={
+                  project.tasksCount
+                    ? project.tasksCount + " tasks"
+                    : "No Tasks"
+                }
+                progress={
+                  project.tasksCount
+                    ? (project.tasksCompleted / project.tasksCount) * 100
+                    : 100
+                }
+                isPrivate
+                members={[
+                  "https://i.pravatar.cc/150?u=1",
+                  "https://i.pravatar.cc/150?u=2",
+                ]}
+              />
+            );
+          })}
+          <div className="flex items-center justify-center border-2 border-dashed p-5 rounded-2xl transition-all group shadow-lg border-border dark:border-dark-border bg-surface dark:bg-dark-surface">
+            <Button
+              variant="primaryTransparent"
+              text="New Project"
+              small
+              plusIcon
             />
           </div>
         </div>
-      </div>
+      </>
     );
   }
 }

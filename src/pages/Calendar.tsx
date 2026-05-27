@@ -1,37 +1,33 @@
-import { useState } from "react";
 import {
-  format,
   addMonths,
-  subMonths,
-  startOfMonth,
-  endOfMonth,
-  startOfWeek,
-  endOfWeek,
-  isSameMonth,
-  isSameDay,
   eachDayOfInterval,
+  endOfMonth,
+  endOfWeek,
+  format,
+  isSameDay,
+  isSameMonth,
+  startOfMonth,
+  startOfWeek,
+  subMonths,
 } from "date-fns";
-import { useTasks } from "../context/TaskContext";
+import { useState } from "react";
+import { useOutletContext } from "react-router-dom";
+
 import { STATUS_STYLES } from "../constants/statusStyles";
-import TaskModal from "../components/ui/TaskModal";
+import {
+  type openTaskModalContext,
+  useAppData,
+} from "../context/AppDataProvider";
+import Header, { headerStyles } from "../layout/Header";
+import Button from "../ui/Button";
 
 const Calendar = () => {
+  const { openTaskModal } = useOutletContext<openTaskModalContext>();
+
   // POBIERAMY DANE TUTAJ
-  const { tasks } = useTasks();
+  const { appDataLoading, tasks } = useAppData();
   const [currentMonth, setCurrentMonth] = useState(new Date());
   // Stany dla modali (edycja/dodawanie)
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [taskToEdit, setTaskToEdit] = useState<any>(null);
-
-  const handleEditClick = (task: any) => {
-    setTaskToEdit(task);
-    setIsModalOpen(true);
-  };
-
-  const handleAddNew = () => {
-    setTaskToEdit(null);
-    setIsModalOpen(true);
-  };
 
   // Nawigacja
   const nextMonth = () => setCurrentMonth(addMonths(currentMonth, 1));
@@ -47,23 +43,26 @@ const Calendar = () => {
 
   // Sprawdzamy, czy w aktualnie wyświetlanym miesiącu są jakiekolwiek zadania
   const tasksInCurrentMonth = tasks.filter((task) => {
-    const taskDate = new Date(task.due_date);
+    const taskDate = task.due_date ? new Date(task.due_date) : new Date();
     return isSameMonth(taskDate, monthStart);
   });
   const isMonthEmpty = tasksInCurrentMonth.length === 0;
 
   const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  if (appDataLoading) {
+    return;
+  }
 
   return (
     <div className="h-full flex flex-col">
       {/* HEADER KALENDARZA */}
-      <div className="flex justify-between items-center mb-3">
-        <h2 className="text-xl font-medium text-white">Calendar</h2>
+      <div className={`${headerStyles} space-x-12 items-center`}>
+        <Header heading="Calendar" inline />
 
         <div className="flex items-center">
           <button
             onClick={prevMonth}
-            className="p-2 hover:bg-primary rounded-lg text-white transition-colors cursor-pointer"
+            className="p-2 rounded-lg transition-colors cursor-pointer border text-text dark:text-dark-text border-border dark:border-dark-border hover:bg-primary hover:text-bg dark:hover:text-dark-bg"
           >
             <svg
               className="w-5 h-5"
@@ -79,12 +78,12 @@ const Calendar = () => {
               />
             </svg>
           </button>
-          <span className="text-white font-medium min-w-40 text-center">
+          <span className="min-w-40 text-center">
             {format(currentMonth, "MMMM yyyy")}
           </span>
           <button
             onClick={nextMonth}
-            className="p-2 hover:bg-primary rounded-lg text-white transition-colors cursor-pointer "
+            className="p-2 rounded-lg transition-colors cursor-pointer border text-text dark:text-dark-text border-border dark:border-dark-border hover:bg-primary hover:text-bg dark:hover:text-dark-bg"
           >
             <svg
               className="w-5 h-5"
@@ -103,27 +102,24 @@ const Calendar = () => {
         </div>
 
         <div className="flex gap-3">
-          <button
+          <Button
+            variant="secondary"
+            text="Today"
+            small
             onClick={() => setCurrentMonth(new Date())}
-            className="px-5 py-2 text-md font-medium bg-dark text-white rounded-lg border border-gray hover:bg-dark-gray transition-colors cursor-pointer"
-          >
-            Today
-          </button>
-          <button
-            onClick={handleAddNew}
-            className="px-5 py-2 text-md font-medium bg-primary hover:bg-primary-dark text-white rounded-lg transition-all shadow-lg shadow-primary/20 flex items-center gap-2 cursor-pointer"
-          >
-            <span className="text-xl">+</span> New Task
-          </button>
+          />
         </div>
       </div>
 
       {/* GRID KALENDARZA */}
-      <div className="grow overflow-hidden bg-dark-gray relative">
+      <div className="grow overflow-hidden relative bg-surface dark:bg-dark-surface border border-border dark:border-dark-border rounded-lg">
         {/* DNI TYGODNIA */}
-        <div className="grid grid-cols-7 border-b border-gray">
+        <div className="grid grid-cols-7">
           {weekdays.map((day) => (
-            <div key={day} className="py-4 text-center text-xs text-light-gray">
+            <div
+              key={day}
+              className="py-4 text-center text-xs border-r border-b last:border-r-0 border-border dark:border-dark-border"
+            >
               {day}
             </div>
           ))}
@@ -133,20 +129,23 @@ const Calendar = () => {
         <div className="grid grid-cols-7 h-full">
           {calendarDays.map((day, idx) => {
             const dayTasks = tasks.filter((task) =>
-              isSameDay(new Date(task.due_date), day),
+              isSameDay(
+                task.due_date ? new Date(task.due_date) : new Date(),
+                day,
+              ),
             );
 
             return (
               <div
                 key={idx}
-                className={`min-h-30 border-r border-b border-slate-800 p-2 transition-colors hover:bg-white/2
+                className={`min-h-30 border-r border-b p-2 transition-colors nth-[7n]:border-r-0 border-border dark:border-dark-border hover:bg-white/2
                   ${!isSameMonth(day, monthStart) ? "opacity-50" : ""}
                   ${isSameDay(day, new Date()) ? "bg-indigo-500/5" : ""}
                 `}
               >
                 <div className="flex justify-between items-center mb-2 px-1">
                   <span
-                    className={`text-sm  ${isSameDay(day, new Date()) ? "text-primary" : "text-white"}`}
+                    className={`text-sm  ${isSameDay(day, new Date()) ? "text-primary" : ""}`}
                   >
                     {format(day, "d")}
                   </span>
@@ -159,7 +158,7 @@ const Calendar = () => {
                       STATUS_STYLES[task.status] || STATUS_STYLES.todo;
                     return (
                       <div
-                        onClick={() => handleEditClick(task)}
+                        onClick={() => openTaskModal(task)}
                         key={task.id}
                         className={`text-[10px] px-2.5 py-1.5 rounded-md cursor-pointer ${styles.container}`}
                       >
@@ -175,10 +174,10 @@ const Calendar = () => {
         {/* OVERLAY DLA PUSTEGO MIESIĄCA */}
         {isMonthEmpty && (
           <div className="absolute inset-0 flex items-center justify-center bg-dark/40 backdrop-blur-[2px]">
-            <div className="bg-dark-gray p-8 rounded-3xl border border-gray shadow-2xl flex flex-col items-center text-center max-w-xs mx-4">
+            <div className="p-8 rounded-3xl border shadow-2xl flex flex-col items-center text-center max-w-xs mx-4 card">
               <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mb-4 shadow-[0_0_40px_rgba(var(--primary-rgb),0.1)]">
                 <svg
-                  className="w-8 h-8 text-primary"
+                  className="w-8 h-8 text-primary dark:text-dark-primary"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -191,30 +190,21 @@ const Calendar = () => {
                   />
                 </svg>
               </div>
-              <h3 className="text-lg font-bold text-white mb-2">
-                Brak zadań w tym miesiącu
-              </h3>
-              <p className="text-light-gray text-xs leading-relaxed mb-6">
-                Wygląda na to, że Twój grafik na {format(currentMonth, "MMMM")}{" "}
-                jest pusty. Dodaj nowe zadania, aby zaplanować pracę.
+              <h3 className="mb-2">No tasks this month</h3>
+              <p className="muted mb-6">
+                Looks like your calendar for {format(currentMonth, "MMMM")} is
+                empty.
               </p>
-              <button
-                onClick={handleAddNew}
-                className="w-full py-2.5 bg-primary hover:bg-primary-dark text-white rounded-lg font-medium transition-all"
-              >
-                Zaplanuj teraz
-              </button>
+              <Button
+                variant="primary"
+                text="New Task"
+                plusIcon
+                onClick={() => openTaskModal()}
+              />
             </div>
           </div>
         )}
       </div>
-      {/* Modal, który obsługuje zarówno edycję jak i dodawanie */}
-      {isModalOpen && (
-        <TaskModal
-          taskToEdit={taskToEdit}
-          onClose={() => setIsModalOpen(false)}
-        />
-      )}
     </div>
   );
 };

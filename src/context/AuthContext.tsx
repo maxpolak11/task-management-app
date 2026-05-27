@@ -1,6 +1,7 @@
-import { createContext, useContext, useEffect, useState } from "react";
-import { supabase } from "../lib/supabase";
 import type { User } from "@supabase/supabase-js";
+import { createContext, useContext, useEffect, useState } from "react";
+
+import { supabase } from "../lib/supabase";
 
 type AuthContextType = {
   user: User | null;
@@ -15,13 +16,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Sprawdź czy jest aktywna sesja
+    // check if there is active session (user logged in)
     supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null);
       setLoading(false);
+      if (session?.user?.id === user?.id) return;
+      setUser(session?.user ?? null);
     });
 
-    // Słuchaj zmian w auth (login/logout)
+    // listen to changes in auth (login/logout)
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -31,6 +33,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => subscription.unsubscribe();
   }, []);
 
+  // logout
   const signOut = async () => {
     await supabase.auth.signOut();
   };
@@ -42,6 +45,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) throw new Error("useAuth must be used inside AuthProvider");

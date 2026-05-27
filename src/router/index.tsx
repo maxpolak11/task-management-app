@@ -1,16 +1,15 @@
 import { createBrowserRouter } from "react-router-dom";
-import Tasks from "../pages/Tasks";
-import LoginPage from "../pages/LoginPage";
-import { ProtectedRoute } from "./ProtectedRoute";
+
 import App from "../App";
-import Dashboard from "../pages/Dashboard";
-import Kanban from "../pages/Kanban";
 import Calendar from "../pages/Calendar";
-import Team from "../pages/Team";
-import Settings from "../pages/Settings";
-import RegisterPage from "../pages/RegisterPage";
+import Dashboard from "../pages/Dashboard/Dashboard";
+import Kanban from "../pages/Kanban/Kanban";
+import LoginPage from "../pages/Login-Register/LoginPage";
+import RegisterPage from "../pages/Login-Register/RegisterPage";
 import Projects from "../pages/Projects";
-import { TaskProvider } from "../context/TaskContext";
+import Tasks from "../pages/Tasks";
+import Team from "../pages/Team";
+import { ProtectedRoute } from "./ProtectedRoute";
 
 export const router = createBrowserRouter([
   {
@@ -34,11 +33,7 @@ export const router = createBrowserRouter([
           },
           {
             path: "/tasks", // Domyślna strona wewnątrz layoutu
-            element: (
-              <TaskProvider>
-                <Tasks />
-              </TaskProvider>
-            ),
+            element: <Tasks />,
           },
           {
             path: "/kanban", // Domyślna strona wewnątrz layoutu
@@ -51,10 +46,6 @@ export const router = createBrowserRouter([
           {
             path: "/team", // Domyślna strona wewnątrz layoutu
             element: <Team />,
-          },
-          {
-            path: "/settings", // Domyślna strona wewnątrz layoutu
-            element: <Settings />,
           },
           {
             path: "/projects", // Domyślna strona wewnątrz layoutu

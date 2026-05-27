@@ -1,14 +1,16 @@
 import { useState } from "react";
-import { useTasks } from "../context/TaskContext"; // Ścieżka do Twojego hooka
-import { EmptyState } from "../components/ui/EmptyStates";
+
+import { useAppData } from "../context/AppDataProvider";
+import { EmptyState } from "../ui/EmptyStates";
 
 export default function Team() {
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const { tasks } = useTasks();
+  // const [isModalOpen, setIsModalOpen] = useState(false);
+  const [, setIsModalOpen] = useState(false);
+  const { appDataLoading } = useAppData();
 
-  if (tasks.length === 0) {
-    return <EmptyState type="team" onAction={() => setIsModalOpen(true)} />;
+  if (appDataLoading) {
+    return;
   } else {
-    return <h2>Team</h2>;
+    return <EmptyState type="team" onAction={() => setIsModalOpen(true)} />;
   }
 }

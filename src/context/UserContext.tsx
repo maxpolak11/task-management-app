@@ -1,11 +1,17 @@
+// userProfile state for display name, email and avatar
+
 import {
   createContext,
+  type ReactNode,
+  useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
-  type ReactNode,
 } from "react";
-import { supabase } from "../lib/supabase";
+
+import { supabase } from "../../src/lib/supabase";
+import { useAuth } from "./AuthContext";
 
 interface UserData {
   email: string | undefined;
@@ -15,52 +21,57 @@ interface UserData {
 }
 
 interface UserContextType {
-  user: UserData | null;
-  loading: boolean;
-  refreshUser: () => Promise<void>; // Funkcja do odświeżania danych po edycji
+  userProfile: UserData | null;
+  userLoading: boolean;
+  refreshUser: () => Promise<void>; // Function to refresh user after making changes
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
 export function UserProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<UserData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [userProfile, setUserProfile] = useState<UserData | null>(null);
+  const [userLoading, setUserLoading] = useState(true);
+  const currentUserIdRef = useRef<string | null>(null);
+  const { user } = useAuth();
 
-  const fetchUser = async () => {
-    setLoading(true);
-    const {
-      data: { user: authUser },
-    } = await supabase.auth.getUser();
+  const fetchUser = useCallback(async () => {
+    if (!user?.id) return;
+    if (currentUserIdRef.current === user.id) return;
 
-    if (authUser) {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("display_name, avatar_url")
-        .eq("id", authUser.id)
-        .single();
+    currentUserIdRef.current = user.id;
+    setUserLoading(true);
 
-      setUser({
-        id: authUser.id,
-        email: authUser.email,
-        display_name: profile?.display_name || null,
-        avatar_url: profile?.avatar_url || null,
-      });
-    }
-    setLoading(false);
-  };
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("display_name, avatar_url")
+      .eq("id", user.id)
+      .single();
+
+    setUserProfile({
+      id: user.id,
+      email: user.email,
+      display_name: profile?.display_name || null,
+      avatar_url: profile?.avatar_url || null,
+    });
+
+    setUserLoading(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
 
   useEffect(() => {
     fetchUser();
-  }, []);
+  }, [fetchUser]);
 
   return (
-    <UserContext.Provider value={{ user, loading, refreshUser: fetchUser }}>
+    <UserContext.Provider
+      value={{ userProfile, userLoading, refreshUser: fetchUser }}
+    >
       {children}
     </UserContext.Provider>
   );
 }
 
-// Własny hook, żeby łatwiej było używać danych
+// eslint-disable-next-line react-refresh/only-export-components
 export const useUser = () => {
   const context = useContext(UserContext);
   if (context === undefined)
