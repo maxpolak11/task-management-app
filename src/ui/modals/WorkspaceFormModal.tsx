@@ -14,7 +14,8 @@ export default function WorkspaceFormModal({
   onClose,
   workspaceToEdit,
 }: Props) {
-  const { addWorkspace, updateWorkspace, deleteWorkspace } = useAppData();
+  const { addWorkspace, updateWorkspace, deleteWorkspace, workspaces } =
+    useAppData();
   const { user } = useAuth();
 
   if (modal !== "workspace-form") return null;
@@ -52,6 +53,12 @@ export default function WorkspaceFormModal({
   };
 
   const handleDelete = (id: string) => {
+    if (workspaces.length <= 1) {
+      alert(
+        "You need at least 1 workspace to use the app. Please create a new workspace before deleting this one.",
+      );
+      return;
+    }
     if (confirm("Czy na pewno chcesz usunąć ten obszar?")) {
       deleteWorkspace(id);
     }

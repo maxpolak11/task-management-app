@@ -1,15 +1,19 @@
-import { Plus } from "lucide-react";
+import { Plus, SendHorizontal } from "lucide-react";
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "primary" | "primaryTransparent" | "secondary" | "delete";
   text?: string;
   plusIcon?: boolean;
+  sendIcon?: boolean;
   small?: boolean;
+  header?: boolean;
 };
 
 export default function Button({
   plusIcon = false,
+  sendIcon = false,
   small = false,
+  header = false,
   text = "",
   variant = "primary",
   className = "",
@@ -17,8 +21,10 @@ export default function Button({
 }: ButtonProps) {
   const padding = small ? "px-6 py-2.5" : "px-8 py-3";
 
-  const base =
-    "inline-flex items-center justify-center gap-2 rounded-xl font-bold transition duration-200 cursor-pointer";
+  const base = header
+    ? "text-sm font-medium h-11 inline-flex items-center justify-center gap-2 rounded-lg transition duration-200 cursor-pointer px-3 py-0"
+    : "inline-flex items-center justify-center gap-2 rounded-xl font-bold transition duration-200 cursor-pointer " +
+      padding;
 
   const variants = {
     primary:
@@ -38,6 +44,7 @@ export default function Button({
     >
       {plusIcon && <Plus className="w-4.5 h-4.5 stroke-[2.5]" />}
       {text}
+      {sendIcon && <SendHorizontal className="w-4.5 h-4.5 stroke-[2.5] ml-2" />}
     </button>
   );
 }

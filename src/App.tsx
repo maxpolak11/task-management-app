@@ -10,6 +10,7 @@ import { type Project, type Task, type Workspace } from "./types.ts";
 import ProjectFormModal from "./ui/modals/ProjectFormModal";
 import { ProjectModal } from "./ui/modals/ProjectModal";
 import TaskModal from "./ui/modals/TaskModal";
+import { TeamModal } from "./ui/modals/TeamModal";
 import WorkspaceFormModal from "./ui/modals/WorkspaceFormModal";
 import { WorkspaceModal } from "./ui/modals/WorkspaceModal";
 
@@ -19,6 +20,7 @@ export type ModalState =
   | { type: "task"; data?: Task }
   | { type: "project"; data?: Project }
   | { type: "project-form"; data?: Project }
+  | { type: "team"; data?: never }
   | { type: null };
 
 function App() {
@@ -48,6 +50,16 @@ function App() {
                 type: "task",
                 data: task,
               }),
+            newProjectModal: () =>
+              setModal({
+                type: "project-form",
+                data: undefined,
+              }),
+            openTeamModal: () =>
+              setModal({
+                type: "team",
+                data: undefined,
+              }),
           }}
         />
         <TaskModal
@@ -74,6 +86,10 @@ function App() {
           modal={modal.type}
           onClose={() => setModal({ type: "project" })}
           projectToEdit={modal.type === "project-form" ? modal.data : null}
+        />
+        <TeamModal
+          modal={modal.type}
+          onClose={() => setModal({ type: null })}
         />
         {appDataLoading && <PreloaderSkeletons />}
       </main>

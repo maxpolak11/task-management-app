@@ -44,7 +44,7 @@ function Tasks() {
         <Header heading="My Tasks" />
         <div className="gap-6">
           {/* TABS/FILTERS */}
-          <div className="flex border-b  mb-6 border-border dark:border-dark-border">
+          <div className="flex border-b mb-6 border-default">
             {filterOptions.map((f) => (
               <button
                 key={f.id}
@@ -52,7 +52,7 @@ function Tasks() {
                 className={`pb-4 px-4 text-sm font-medium transition-all relative cursor-pointer ${
                   filter === f.id
                     ? "text-text dark:text-dark-text"
-                    : "text-muted hover:text-text dark:text-dark-muted dark:hover:text-dark-text"
+                    : "muted hover:text-text dark:hover:text-dark-text"
                 }`}
               >
                 {f.label}

@@ -5,6 +5,7 @@ import {
   Folder,
   House,
   KanbanSquare,
+  UserCog,
   Users,
 } from "lucide-react";
 import { NavLink, type NavLinkRenderProps } from "react-router-dom";
@@ -30,13 +31,15 @@ function Sidebar({ openTaskModal, openWorkspaceModal }: SidebarProps) {
   return (
     <>
       <aside className="w-64 px-6 pt-10 pb-10 dark:bg-dark-surface bg-surface hidden md:flex flex-col">
-        <h2 className="text-3xl font-bold mb-4 tracking-wider">
-          <AppLogo className="inline-block w-10 mr-4 text-primary dark:text-dark-primary" />
-          Fluxio
-          <span className="text-primary dark:text-dark-primary font-bold">
-            .
-          </span>
-        </h2>
+        <NavLink to="/">
+          <h2 className="flex items-center text-3xl font-bold mb-4 tracking-wider">
+            <AppLogo className="inline-block w-10 mr-4 text-primary dark:text-dark-primary" />
+            Fluxio
+            <span className="text-primary dark:text-dark-primary font-bold">
+              .
+            </span>
+          </h2>
+        </NavLink>
 
         <nav className="text-sm text-dark text-left space-y-0.5">
           {/* Workspace Switcher Component */}
@@ -99,6 +102,10 @@ function Sidebar({ openTaskModal, openWorkspaceModal }: SidebarProps) {
           <NavLink to="/team" className={getLinkClass}>
             <Users size={18} />
             <span>Team</span>
+          </NavLink>
+          <NavLink to="/profile" className={getLinkClass}>
+            <UserCog size={18} />
+            <span>Profile</span>
           </NavLink>
         </nav>
       </aside>

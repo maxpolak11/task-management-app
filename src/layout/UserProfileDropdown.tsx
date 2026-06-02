@@ -46,7 +46,11 @@ export const UserProfileDropdown = () => {
         {/* User Name */}
         <div className="flex items-center space-x-1.5 text-left">
           <span className="text-sm font-medium">
-            {userProfile?.display_name}
+            {userProfile?.display_name
+              ? userProfile?.display_name?.length > 6
+                ? userProfile?.display_name.substring(0, 6) + "..."
+                : userProfile?.display_name
+              : "User"}
           </span>
           <ChevronDown
             className={`w-3.5 h-3.5  transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
@@ -68,7 +72,7 @@ export const UserProfileDropdown = () => {
           {/* /profile link button */}
           <button className="flex items-center w-full space-x-2 px-3 py-2 text-sm hover:bg-border dark:hover:bg-dark-border rounded-lg transition-colors">
             <User className="w-4 h-4" />
-            <span>Your Profile</span>
+            <a href="/profile">Your Profile</a>
           </button>
 
           {/* Logout */}

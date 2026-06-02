@@ -11,6 +11,8 @@ export type Project = {
   description?: string;
   workspace_id: string;
   owner_id: string;
+  tasksCount?: number;
+  tasksCompleted?: number;
 };
 
 export type TaskStatus = "todo" | "inprogress" | "review" | "done";
@@ -30,21 +32,12 @@ export interface Task {
   user_id: string;
 }
 
-export type RawMembership = {
-  role: string;
-  profile: {
-    id: string;
-    email: string;
-    display_name: string;
-    avatar_url: string | null;
-  }[];
-};
-
 export type Membership = {
-  workspace_id: string;
+  workspace_id?: string;
   role: string;
   user_id: string;
   email: string;
   display_name: string;
   avatar_url: string | null;
+  invitation_display?: string;
 };

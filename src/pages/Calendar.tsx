@@ -58,8 +58,11 @@ const Calendar = () => {
       {/* HEADER KALENDARZA */}
       <div className={`${headerStyles} space-x-12 items-center`}>
         <Header heading="Calendar" inline />
+      </div>
 
-        <div className="flex items-center">
+      {/* NAWIGACJA MIĘDZY MIESIĄCAMI */}
+      <div className="flex items-center gap-8 mb-4 justify-center">
+        <div className="flex items-center gap-4">
           <button
             onClick={prevMonth}
             className="p-2 rounded-lg transition-colors cursor-pointer border text-text dark:text-dark-text border-border dark:border-dark-border hover:bg-primary hover:text-bg dark:hover:text-dark-bg"
@@ -78,9 +81,11 @@ const Calendar = () => {
               />
             </svg>
           </button>
+
           <span className="min-w-40 text-center">
             {format(currentMonth, "MMMM yyyy")}
           </span>
+
           <button
             onClick={nextMonth}
             className="p-2 rounded-lg transition-colors cursor-pointer border text-text dark:text-dark-text border-border dark:border-dark-border hover:bg-primary hover:text-bg dark:hover:text-dark-bg"
@@ -100,15 +105,12 @@ const Calendar = () => {
             </svg>
           </button>
         </div>
-
-        <div className="flex gap-3">
-          <Button
-            variant="secondary"
-            text="Today"
-            small
-            onClick={() => setCurrentMonth(new Date())}
-          />
-        </div>
+        <Button
+          variant="secondary"
+          text="Today"
+          header
+          onClick={() => setCurrentMonth(new Date())}
+        />
       </div>
 
       {/* GRID KALENDARZA */}

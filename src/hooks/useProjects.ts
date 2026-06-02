@@ -44,6 +44,7 @@ export function useProjects(workspaceId: string | null) {
   // reload when workspace changes
   useEffect(() => {
     if (!workspaceId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setProjects([]);
       return;
     }

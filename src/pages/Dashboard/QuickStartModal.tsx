@@ -1,4 +1,5 @@
 import { ClipboardList, Users, X } from "lucide-react";
+import { useOutletContext } from "react-router-dom";
 
 interface QuickStartProps {
   isOpen: boolean;
@@ -6,11 +7,16 @@ interface QuickStartProps {
   onCreateTask: () => void;
 }
 
+type OutletContextType = {
+  openTeamModal: () => void;
+};
+
 export const QuickStartModal = ({
   isOpen,
   onClose,
   onCreateTask,
 }: QuickStartProps) => {
+  const { openTeamModal } = useOutletContext<OutletContextType>();
   if (!isOpen) return null;
 
   const actions = [
@@ -28,7 +34,7 @@ export const QuickStartModal = ({
       description: "Collaboration is better. Add members to your space.",
       icon: <Users className="blue-text" />,
       onClick: () => {
-        console.log("Invite team");
+        openTeamModal();
         onClose();
       },
     },

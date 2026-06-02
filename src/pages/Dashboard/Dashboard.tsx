@@ -78,19 +78,27 @@ export default function Dashboard() {
 
         {/* STATS */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-          <StatCard title="Total Tasks" value={tasks.length} type="total" />
+          <StatCard
+            title="Total Tasks"
+            // value={45 + 96 + 12}
+            value={tasks.length}
+            type="total"
+          />
           <StatCard
             title="In Progress"
+            // value={45}
             value={tasks.length - completedTasks.length}
             type="progress"
           />
           <StatCard
             title="Completed"
+            // value={96}
             value={completedTasks.length}
             type="completed"
           />
           <StatCard
             title="Overdue"
+            // value={12}
             value={overdueTasks.length}
             type="overdue"
           />

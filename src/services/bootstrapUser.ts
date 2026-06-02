@@ -35,7 +35,12 @@ export async function bootstrapUser(userId: string) {
   });
 
   if (membershipError) {
-    console.error("Membership create failed:", membershipError);
+    console.error(
+      "Membership create failed:",
+      membershipError,
+      workspace.id,
+      userId,
+    );
   }
 
   return {

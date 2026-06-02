@@ -1,11 +1,4 @@
-// src/components/ProjectsPage.jsx
 import { Folder, Lock, MoreVertical } from "lucide-react";
-import { useState } from "react";
-
-import { useAppData } from "../context/AppDataProvider";
-import Header from "../layout/Header";
-import Button from "../ui/Button";
-import { EmptyState } from "../ui/EmptyStates";
 
 type ProjectCardProps = {
   title: string;
@@ -15,7 +8,7 @@ type ProjectCardProps = {
   isPrivate: boolean;
 };
 
-const ProjectCard = ({
+export const ProjectCard = ({
   title,
   tasks,
   progress,
@@ -76,54 +69,3 @@ const ProjectCard = ({
     </div>
   );
 };
-
-export default function ProjectsPage() {
-  const [, setIsModalOpen] = useState(false);
-  const { projects, appDataLoading } = useAppData();
-
-  if (appDataLoading) return;
-
-  if (!projects[0]) {
-    return <EmptyState type="projects" onAction={() => setIsModalOpen(true)} />;
-  } else {
-    return (
-      <>
-        <Header heading="Projects" />
-        <div className="grid grid-cols-3 gap-6">
-          {/* Twoje karty projektów */}
-          {projects.map((project) => {
-            return (
-              <ProjectCard
-                key={project.id}
-                title={project.name}
-                tasks={
-                  project.tasksCount
-                    ? project.tasksCount + " tasks"
-                    : "No Tasks"
-                }
-                progress={
-                  project.tasksCount
-                    ? (project.tasksCompleted / project.tasksCount) * 100
-                    : 100
-                }
-                isPrivate
-                members={[
-                  "https://i.pravatar.cc/150?u=1",
-                  "https://i.pravatar.cc/150?u=2",
-                ]}
-              />
-            );
-          })}
-          <div className="flex items-center justify-center border-2 border-dashed p-5 rounded-2xl transition-all group shadow-lg border-border dark:border-dark-border bg-surface dark:bg-dark-surface">
-            <Button
-              variant="primaryTransparent"
-              text="New Project"
-              small
-              plusIcon
-            />
-          </div>
-        </div>
-      </>
-    );
-  }
-}

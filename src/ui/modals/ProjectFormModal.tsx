@@ -14,8 +14,13 @@ export default function ProjectFormModal({
   onClose,
   projectToEdit,
 }: Props) {
-  const { addProject, updateProject, deleteProject, activeWorkspaceId } =
-    useAppData();
+  const {
+    addProject,
+    updateProject,
+    deleteProject,
+    activeWorkspaceId,
+    projects,
+  } = useAppData();
   const { user } = useAuth();
 
   if (modal !== "project-form") return null;
@@ -54,6 +59,12 @@ export default function ProjectFormModal({
   };
 
   const handleDelete = (id: string) => {
+    if (projects.length <= 1) {
+      alert(
+        "You need at least 1 project to use the app. Please create a new project before deleting this one.",
+      );
+      return;
+    }
     if (confirm("Czy na pewno chcesz usunąć ten obszar?")) {
       deleteProject(id);
     }

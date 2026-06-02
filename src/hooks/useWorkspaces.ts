@@ -11,6 +11,7 @@ export function useWorkspaces(userId: string | null) {
     if (!userId) return;
 
     const { data, error } = await api.getWorkspaces(userId);
+    if (error) console.log(error);
     setWorkspaces(data ?? []);
     return data ?? [];
   };
@@ -46,6 +47,7 @@ export function useWorkspaces(userId: string | null) {
   // LOAD ON USER CHANGE
   useEffect(() => {
     if (!userId) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadWorkspaces(userId as string);
   }, [userId]);
 

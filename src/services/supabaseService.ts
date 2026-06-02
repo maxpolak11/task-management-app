@@ -25,7 +25,7 @@ export const api = {
         `
       role,
       profile:profiles (
-        id,
+        user_id:id,
         email,
         display_name,
         avatar_url
@@ -35,6 +35,15 @@ export const api = {
       .eq("workspace_id", workspaceId),
   addMemberships: (data: Partial<Membership>) =>
     supabase.from("memberships").insert(data).select().single(),
+  checkUserExists: (emailOrUsername: string) =>
+    supabase
+      .from("profiles")
+      .select("id")
+      .or(`display_name.eq.${emailOrUsername},email.eq.${emailOrUsername}`)
+      .maybeSingle(),
+  sendInvitation: (data: Partial<Membership>) =>
+    supabase.from("memberships").upsert(data).select().single(),
+
   // --- Projects ---
   getProjects: (id: string) =>
     supabase.from("projects").select("*").eq("workspace_id", id),

@@ -1,33 +1,34 @@
-import { ClipboardList, FolderPlus, Users } from "lucide-react";
+import { BarChart2, ClipboardList, Users } from "lucide-react";
 
 import Button from "./Button";
 
 interface EmptyStateProps {
-  type: "projects" | "tasks" | "team";
+  type: "tasks" | "team" | "dashboard";
   onAction: () => void;
 }
 
 export const EmptyState = ({ type, onAction }: EmptyStateProps) => {
   const configs = {
-    projects: {
-      title: "Brak projektów",
+    dashboard: {
+      title: "Your dashboard is ready",
       description:
-        "Projekty pozwalają grupować zadania tematycznie. Stwórz swój pierwszy obszar roboczy.",
-      icon: <FolderPlus className="text-primary" size={40} />,
-      buttonText: "Nowy Projekt",
+        "Project statistics will appear here. Take the first step by creating a task or inviting team members.",
+      icon: <BarChart2 className="text-primary" size={40} />,
+      buttonText: "Get Started",
     },
     tasks: {
-      title: "Lista jest pusta",
-      description: "Dodaj swoje pierwsze zadanie, aby nic Ci nie umknęło.",
+      title: "The list is empty.",
+      description:
+        "Start by adding your first task to keep everything organized.",
       icon: <ClipboardList className="text-primary" size={40} />,
-      buttonText: "Dodaj Zadanie",
+      buttonText: "Add New Task",
     },
     team: {
-      title: "Gdzie jest Twój zespół?",
+      title: "Where is your team?",
       description:
-        "Współpraca to klucz do sukcesu. Zaproś osoby, z którymi pracujesz, aby przypisywać im zadania.",
+        "Collaboration is key to success. Invite the people you work with to assign tasks to them.",
       icon: <Users className="text-primary" size={40} />,
-      buttonText: "Zaproś członków",
+      buttonText: "Invite Members",
     },
   };
 

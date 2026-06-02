@@ -6,7 +6,8 @@ import Dashboard from "../pages/Dashboard/Dashboard";
 import Kanban from "../pages/Kanban/Kanban";
 import LoginPage from "../pages/Login-Register/LoginPage";
 import RegisterPage from "../pages/Login-Register/RegisterPage";
-import Projects from "../pages/Projects";
+import Profile from "../pages/Profile";
+import Projects from "../pages/Projects/Projects";
 import Tasks from "../pages/Tasks";
 import Team from "../pages/Team";
 import { ProtectedRoute } from "./ProtectedRoute";
@@ -50,6 +51,10 @@ export const router = createBrowserRouter([
           {
             path: "/projects", // Domyślna strona wewnątrz layoutu
             element: <Projects />,
+          },
+          {
+            path: "/profile", // Domyślna strona wewnątrz layoutu
+            element: <Profile />,
           },
           // Tutaj inne strony, które też mają mieć Sidebar (np. /settings)
         ],

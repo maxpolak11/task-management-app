@@ -9,7 +9,7 @@ const variants = {
     color: "text-inherit",
   },
   progress: {
-    color: "text-green dark:text-dark-green",
+    color: "text-yellow dark:text-dark-yellow",
   },
   completed: {
     color: "text-green dark:text-dark-green",

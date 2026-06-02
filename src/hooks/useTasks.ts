@@ -63,6 +63,7 @@ export function useTasks(
   // refetch tasks if projects / workspaces change
   useEffect(() => {
     if (!userId || !workspaceId || !projectId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setTasks([]);
       return;
     }

@@ -7,7 +7,7 @@ import { useMemo } from "react";
 
 import { STATUS_STYLES } from "../../constants/statusStyles"; // Używamy Twoich stylów!
 import Header from "../../layout/Header.tsx";
-import type { Task } from "../../types.ts";
+import type { Task, TaskStatus } from "../../types.ts";
 import { SortableTask } from "./SortableTask.tsx";
 
 // eslint-disable-next-line react-refresh/only-export-components
@@ -46,7 +46,7 @@ const KanbanBoard = ({
             };
           }, [tasks]);
 
-          const columnTasks = grouped[column.id];
+          const columnTasks = grouped[column.id as TaskStatus];
 
           const style = STATUS_STYLES[column.id];
 
