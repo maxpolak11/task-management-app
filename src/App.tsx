@@ -63,34 +63,31 @@ function App() {
           }}
         />
         <TaskModal
-          modal={modal.type}
+          modal={modal}
           onClose={() => setModal({ type: null })}
           taskToEdit={modal.type === "task" ? modal.data : null}
         />
         <WorkspaceModal
           setModal={setModal}
-          modal={modal.type}
+          modal={modal}
           onClose={() => setModal({ type: null })}
         />
         <WorkspaceFormModal
-          modal={modal.type}
+          modal={modal}
           onClose={() => setModal({ type: "workspace" })}
           workspaceToEdit={modal.type === "workspace-form" ? modal.data : null}
         />
         <ProjectModal
           setModal={setModal}
-          modal={modal.type}
+          modal={modal}
           onClose={() => setModal({ type: null })}
         />
         <ProjectFormModal
-          modal={modal.type}
+          modal={modal}
           onClose={() => setModal({ type: "project" })}
           projectToEdit={modal.type === "project-form" ? modal.data : null}
         />
-        <TeamModal
-          modal={modal.type}
-          onClose={() => setModal({ type: null })}
-        />
+        <TeamModal modal={modal} onClose={() => setModal({ type: null })} />
         {appDataLoading && <PreloaderSkeletons />}
       </main>
     </div>

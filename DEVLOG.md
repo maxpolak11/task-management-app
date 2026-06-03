@@ -1,3 +1,24 @@
+## 2026-06-03
+
+### Zrobione
+
+- Dodałem meta description do index.html
+- ModalWrapper do wszystkich modali
+- Modale są teraz responsywne
+- Proste wyświetlanie zaproszeń
+- Proste wyświetlanie użytkowników
+
+### Problemy
+
+- Wciąż ten problem -> Po rejestracji wywala jakiś error w konsoli i nie ładuje danych
+- To samo też przy samym logowaniu
+
+### Następny Krok
+
+- Dodać getInvitations() w api i użyć w Team
+- Poprawienie kodu zaproszeń
+- Weryfikacja Email i czy użytkownik z tym email / display name już nie istnieje
+
 ## 2026-06-02
 
 ### Zrobione
@@ -11,6 +32,7 @@
 ### Problemy
 
 - Wciąż ten problem -> Po rejestracji wywala jakiś error w konsoli i nie ładuje danych
+- To samo też przy samym logowaniu
 
 ### Następny krok
 

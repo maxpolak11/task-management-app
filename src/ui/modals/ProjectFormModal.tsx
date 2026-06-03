@@ -1,10 +1,12 @@
+import { type ModalState } from "../../App";
 import { useAppData } from "../../context/AppDataProvider";
 import { useAuth } from "../../context/AuthContext";
 import { type Project } from "../../types.ts";
 import Button from "../Button";
+import { ModalWrapper } from "./ModalWrapper.tsx";
 
 type Props = {
-  modal: string | null;
+  modal: ModalState;
   onClose: () => void;
   projectToEdit?: Project | null;
 };
@@ -23,7 +25,7 @@ export default function ProjectFormModal({
   } = useAppData();
   const { user } = useAuth();
 
-  if (modal !== "project-form") return null;
+  if (modal.type !== "project-form") return null;
 
   const isEdit = !!projectToEdit;
 
@@ -71,81 +73,67 @@ export default function ProjectFormModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 backdrop-blur-sm flex items-center justify-center z-50 p-4 text-left cursor-pointer bg-bg/70 dark:bg-dark-bg/70"
-      onClick={onClose}
+    <ModalWrapper
+      modal={modal}
+      type="project-form"
+      onClose={onClose}
+      header={isEdit ? "Edit Project" : "Create New Project"}
     >
-      <div
-        className="border w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl cursor-default bg-bg dark:bg-dark-surface border-border dark:border-dark-border"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="flex justify-between items-center p-6 pb-2">
-          <h2>{isEdit ? "Edit Project" : "Create New Project"}</h2>
-          <button
-            onClick={onClose}
-            className="w-8 h-8 transition-colors text-2xl rounded-full text-muted dark:text-dark-muted hover:text-text dark:hover:text-dark-text hover:bg-surface dark:hover:bg-dark-bg"
-          >
-            &times;
-          </button>
+      <form onSubmit={handleSubmit} className="space-y-5">
+        {/* Title */}
+        <div className="space-y-2">
+          <label className="text-sm pl-1 mb-1 block">Title</label>
+          <input
+            name="name"
+            required
+            className="input"
+            defaultValue={projectFormData.name}
+            placeholder="Enter workspace title"
+          />
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
-          {/* Title */}
-          <div className="space-y-2">
-            <label className="text-sm pl-1 mb-1 block">Title</label>
-            <input
-              name="name"
-              required
-              className="input"
-              defaultValue={projectFormData.name}
-              placeholder="Enter workspace title"
-            />
-          </div>
+        {/* Description */}
+        <div className="space-y-2">
+          <label className="text-sm pl-1 mb-1 block">Description</label>
+          <textarea
+            name="description"
+            rows={3}
+            className="input resize-none"
+            placeholder="Enter task description"
+            defaultValue={projectFormData.description}
+          />
+        </div>
 
-          {/* Description */}
-          <div className="space-y-2">
-            <label className="text-sm pl-1 mb-1 block">Description</label>
-            <textarea
-              name="description"
-              rows={3}
-              className="input resize-none"
-              placeholder="Enter task description"
-              defaultValue={projectFormData.description}
-            />
-          </div>
-
-          {/* Footer Buttons */}
-          <div className="flex justify-end gap-3 pt-4">
-            {isEdit && (
-              <Button
-                variant="delete"
-                small
-                text="Delete"
-                type="button"
-                onClick={() => {
-                  handleDelete(projectToEdit.id);
-                  onClose();
-                }}
-              />
-            )}
+        {/* Footer Buttons */}
+        <div className="flex justify-end gap-3 pt-4">
+          {isEdit && (
             <Button
-              variant="secondary"
+              variant="delete"
               small
-              text="Cancel"
+              text="Delete"
               type="button"
-              onClick={onClose}
+              onClick={() => {
+                handleDelete(projectToEdit.id);
+                onClose();
+              }}
             />
-            <Button
-              variant="primary"
-              small
-              text={isEdit ? "Save Changes" : "Create Project"}
-              type="submit"
-              className="hover:shadow-none hover:opacity-90"
-            />
-          </div>
-        </form>
-      </div>
-    </div>
+          )}
+          <Button
+            variant="secondary"
+            small
+            text="Cancel"
+            type="button"
+            onClick={onClose}
+          />
+          <Button
+            variant="primary"
+            small
+            text={isEdit ? "Save Changes" : "Create Project"}
+            type="submit"
+            className="hover:shadow-none hover:opacity-90"
+          />
+        </div>
+      </form>
+    </ModalWrapper>
   );
 }

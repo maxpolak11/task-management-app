@@ -40,4 +40,6 @@ export type Membership = {
   display_name: string;
   avatar_url: string | null;
   invitation_display?: string;
+  status?: string;
+  invited_by?: string;
 };

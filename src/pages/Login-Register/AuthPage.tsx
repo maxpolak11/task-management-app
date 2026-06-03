@@ -118,6 +118,8 @@ export default function AuthPage({ mode }: AuthPageProps) {
           >
             {!isLogin && (
               <input
+                minLength={6}
+                maxLength={16}
                 required
                 name="name"
                 autoComplete="name"
@@ -128,6 +130,8 @@ export default function AuthPage({ mode }: AuthPageProps) {
               />
             )}
             <input
+              minLength={6}
+              maxLength={64}
               required
               type="email"
               name="email"
@@ -138,6 +142,8 @@ export default function AuthPage({ mode }: AuthPageProps) {
             />
             <input
               required
+              minLength={6}
+              maxLength={64}
               type="password"
               placeholder="Password"
               className="input"

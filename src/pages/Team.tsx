@@ -1,84 +1,74 @@
-import { useState } from "react";
-import { useOutletContext } from "react-router-dom";
-
 import { useAppData } from "../context/AppDataProvider";
-import Header, { headerStyles } from "../layout/Header";
-import Button from "../ui/Button";
-import { EmptyState } from "../ui/EmptyStates";
-
-type OutletContextType = {
-  openTeamModal: () => void;
-};
+import Header from "../layout/Header";
+import { Pill } from "../ui/Pill";
 
 export default function Team() {
   const { appDataLoading } = useAppData();
   const { memberships } = useAppData();
-  const { openTeamModal } = useOutletContext<OutletContextType>();
-  const [activeTeamTab, setActiveTeamTab] = useState("members");
 
+  console.log(memberships);
   if (appDataLoading) {
     return;
   } else {
-    // invitations?
+    const pendingInvitations = memberships;
 
-    // If the user has teams, show the team page. Otherwise, show the empty state.
-    if (memberships.length > 1) {
-      return (
-        <>
-          <div className={`${headerStyles}`}>
-            <Header heading="Team" inline />
-            <Button
-              className="ml-16"
-              variant="primary"
-              text="Add Members"
-              plusIcon
-              header
-              onClick={openTeamModal}
-            />
-          </div>
-          <div className="card rounded-lg">
-            {/* TABS */}
-            <div className="flex">
-              <button
-                className={`opacity-90 flex-1 p-5 border-b border-default font-medium transition-colors ${
-                  activeTeamTab === "members"
-                    ? "border-b-0 opacity-100 rounded-br-none primary-text"
-                    : "rounded-br-lg border-r text-muted hover:text-text dark:hover:text-dark-text"
-                }`}
-                onClick={() => setActiveTeamTab("members")}
-              >
-                Current Team Members
-              </button>
-              <button
-                className={`opacity-90 flex-1 p-5 border-b border-default font-medium transition-colors ${
-                  activeTeamTab === "invites"
-                    ? "border-b-0 opacity-100 primary-text"
-                    : "text-muted border-l rounded-bl-lg hover:text-text dark:hover:text-dark-text"
-                }`}
-                onClick={() => setActiveTeamTab("invites")}
-              >
-                Pending Invitations
-              </button>
-            </div>
-            {/* Tab Contents */}
-            <div className="p-5">
-              {activeTeamTab === "members" && (
-                <div>
-                  <p>Currently Building feature...</p>
-                </div>
-              )}
+    return (
+      <>
+        <Header heading="Team" />
+        {/* Invitations */}
+        <div className="card rounded-lg p-6">
+          <h3 className="font-semibold mb-5">
+            Pending Invitations{" "}
+            <Pill text={pendingInvitations.length.toString()} />
+          </h3>
+          {pendingInvitations.length === 0 ? (
+            <p>No pending invitations.</p>
+          ) : (
+            <ul>
+              {pendingInvitations.map((m) => (
+                <li key={m.user_id}>
+                  {m.display_name || m.email} has invited you to join the
+                  workspace.
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
 
-              {activeTeamTab === "invites" && (
-                <div>
-                  <p>Currently Building feature...</p>
-                </div>
-              )}
-            </div>
-          </div>
-        </>
-      );
-    } else {
-      return <EmptyState type="team" onAction={openTeamModal} />;
-    }
+        {/* Team members */}
+
+        <div className="card rounded-lg p-6">
+          <h3 className="font-semibold mb-5">
+            Team Members <Pill text={memberships.length.toString()} />
+          </h3>
+          {memberships.length === 0 ? (
+            <p>No team members yet.</p>
+          ) : (
+            <ul>
+              {memberships.map((m) => (
+                <li key={m.user_id} className="flex items-center gap-3">
+                  {m.avatar_url ? (
+                    <img
+                      src={m.avatar_url}
+                      alt={m.display_name}
+                      className="w-8 h-8 rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-sm text-white">
+                      {m.display_name
+                        ? m.display_name.charAt(0).toUpperCase()
+                        : m.email.charAt(0).toUpperCase()}
+                    </div>
+                  )}
+
+                  <span>{m.display_name || m.email}</span>
+                  <span className="text-sm text-gray-500">({m.role})</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </>
+    );
   }
 }

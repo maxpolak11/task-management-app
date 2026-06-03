@@ -24,7 +24,7 @@ export const api = {
       .select(
         `
       role,
-      profile:profiles (
+      profile:profiles!memberships_user_id_fkey (
         user_id:id,
         email,
         display_name,
@@ -32,7 +32,8 @@ export const api = {
       )
     `,
       )
-      .eq("workspace_id", workspaceId),
+      .eq("workspace_id", workspaceId)
+      .eq("status", "accepted"),
   addMemberships: (data: Partial<Membership>) =>
     supabase.from("memberships").insert(data).select().single(),
   checkUserExists: (emailOrUsername: string) =>

@@ -1,5 +1,7 @@
-import { ClipboardList, Users, X } from "lucide-react";
+import { ClipboardList, Users } from "lucide-react";
 import { useOutletContext } from "react-router-dom";
+
+import { ModalWrapper } from "../../ui/modals/ModalWrapper";
 
 interface QuickStartProps {
   isOpen: boolean;
@@ -41,48 +43,34 @@ export const QuickStartModal = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-1000 flex items-center justify-center p-4">
-      <div
-        className="absolute inset-0 backdrop-blur-md transition-opacity bg-surface/50 dark:bg-dark-surface/50"
-        onClick={onClose}
-      />
-
-      <div className="relative w-full max-w-lg rounded-2xl shadow-2xl animate-in fade-in zoom-in duration-300 card">
-        <div className="p-6 border-b flex justify-between items-center border-border dark:border-dark-border">
-          <div className="text-left">
-            <h2>What would you like to do first?</h2>
-            <p className="mt-1">Get up to speed with Fluxio in seconds.</p>
-          </div>
+    <ModalWrapper
+      modal={{ type: "quick-start" }}
+      type="quick-start"
+      onClose={onClose}
+      header="What would you like to do first?"
+      subheader="Get up to speed with Fluxio in seconds."
+    >
+      <div className="grid gap-3">
+        {actions.map((action, index) => (
           <button
-            onClick={onClose}
-            className="p-2 rounded-full transition-colors muted hover:text-bg hover:bg-muted dark:hover:text-bg dark:hover:bg-dark-bg"
+            key={index}
+            onClick={action.onClick}
+            className="group flex items-start gap-4 p-4 rounded-xl border transition-all text-left cursor-pointer border-border dark:border-dark-border bg-bg dark:bg-dark-bg hover:bg-primary/5 hover:border-primary dark:hover:bg-dark-primary/5 dark:hover:border-dark-primary"
           >
-            <X size={20} />
+            <div className="p-3 rounded-lg transition-transform bg-surface dark:bg-dark-surface">
+              {action.icon}
+            </div>
+            <div className="flex-1">
+              <h3 className="font-semibold transition-colors group-hover:text-primary dark:group-hover:text-dark-primary">
+                {action.title}
+              </h3>
+              <p className="text-sm muted leading-relaxed">
+                {action.description}
+              </p>
+            </div>
           </button>
-        </div>
-
-        <div className="p-4 grid gap-3">
-          {actions.map((action, index) => (
-            <button
-              key={index}
-              onClick={action.onClick}
-              className="group flex items-start gap-4 p-4 rounded-xl border transition-all text-left cursor-pointer border-border dark:border-dark-border bg-bg dark:bg-dark-bg hover:bg-primary/5 hover:border-primary dark:hover:bg-dark-primary/5 dark:hover:border-dark-primary"
-            >
-              <div className="p-3 rounded-lg transition-transform bg-surface dark:bg-dark-surface">
-                {action.icon}
-              </div>
-              <div className="flex-1">
-                <h3 className="font-semibold transition-colors group-hover:text-primary dark:group-hover:text-dark-primary">
-                  {action.title}
-                </h3>
-                <p className="text-sm muted leading-relaxed">
-                  {action.description}
-                </p>
-              </div>
-            </button>
-          ))}
-        </div>
+        ))}
       </div>
-    </div>
+    </ModalWrapper>
   );
 };

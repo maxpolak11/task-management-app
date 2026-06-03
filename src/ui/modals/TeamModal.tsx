@@ -1,20 +1,20 @@
-import { X } from "lucide-react";
-
+import { type ModalState } from "../../App.tsx";
 import { useAppData } from "../../context/AppDataProvider";
 import { useAuth } from "../../context/AuthContext";
 import { supabase } from "../../lib/supabase";
 import { api } from "../../services/supabaseService";
 import Button from "../Button";
+import { ModalWrapper } from "./ModalWrapper.tsx";
 
 type Props = {
-  modal: string | null;
+  modal: ModalState;
   onClose: () => void;
 };
 
 export const TeamModal = ({ modal, onClose }: Props) => {
   const { activeWorkspaceId } = useAppData();
   const { user } = useAuth();
-  if (modal !== "team") return null;
+  if (modal.type !== "team") return null;
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -68,46 +68,30 @@ export const TeamModal = ({ modal, onClose }: Props) => {
   };
 
   return (
-    <div className="fixed inset-0 z-999 flex items-center justify-center">
-      <div
-        className="absolute inset-0 backdrop-blur-sm transition-opacity bg-bg/60 dark:bg-dark-bg/60"
-        onClick={onClose}
-      />
-
-      <div className="relative p-6 w-full max-w-md border  rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200 bg-bg dark:bg-dark-bg border-border dark:border-dark-border">
-        <div className="flex justify-between items-start mb-4">
-          <div>
-            <h2 className="mb-1">Invite Team Members</h2>
-            <p className="muted">
-              Type email address or username and press Enter
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            className="transition-colors text-muted dark:text-dark-muted hover:text-text  dark:hover:text-dark-text"
-          >
-            <X size={20} />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <input
-            required
-            minLength={6}
-            name="emailOrUsername"
-            type="text"
-            placeholder="Email or username"
-            className="input"
-          />
-          <Button
-            type="submit"
-            text="Send Invitation"
-            variant="primary"
-            sendIcon={true}
-            className="w-full"
-          />
-        </form>
-      </div>
-    </div>
+    <ModalWrapper
+      modal={modal}
+      type="team"
+      onClose={onClose}
+      header="Invite Team Members"
+      subheader="Type email address or username and press Enter"
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <input
+          required
+          minLength={6}
+          name="emailOrUsername"
+          type="text"
+          placeholder="Email or username"
+          className="input"
+        />
+        <Button
+          type="submit"
+          text="Send Invitation"
+          variant="primary"
+          sendIcon={true}
+          className="w-full"
+        />
+      </form>
+    </ModalWrapper>
   );
 };
