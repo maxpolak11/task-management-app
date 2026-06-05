@@ -56,7 +56,7 @@ export default function Profile() {
             onClick={deleteAccount}
             variant="delete"
             text="Delete Account"
-            small
+            size="medium"
           />
         </div>
       </>

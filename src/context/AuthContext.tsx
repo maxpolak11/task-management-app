@@ -35,6 +35,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // logout
   const signOut = async () => {
+    localStorage.removeItem("activeWorkspaceId");
+    localStorage.removeItem("activeProjectId");
     await supabase.auth.signOut();
   };
 

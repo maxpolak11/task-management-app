@@ -1,3 +1,24 @@
+## 2026-06-05
+
+### Do Zrobienia
+
+- Team -> zaimplementować invited_by
+
+### Zrobione
+
+- Task Modal -> dodałem strzałki, ikonkę kalendarza i naprawiłem klikanie w kalendarz
+- Team Modal -> Usunąłem, teraz QuickStartModal przenosi do zakładki Team#invite
+- Team -> dodawanie użytkownika tylko po adresie email
+- Team -> usunąłem invitation_display, pokazuje od razu display_name i email i avatar
+- Team -> style do invitations i team dodane
+- utils/formatters.ts -> dodane z funkcją formatowania czasu
+- Dodałem funkcję skrolującą do # po załadowaniu strony
+- Button.tsx -> usunąłem small:boolen, za to dodałem size: "big" | "normal" | "small" i ikonki resend i delete
+
+### Do Zrobienia
+
+- View all invitations / View all team member rozwijane
+
 ## 2026-06-03
 
 ### Zrobione

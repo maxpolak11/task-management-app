@@ -109,7 +109,7 @@ export default function ProjectFormModal({
           {isEdit && (
             <Button
               variant="delete"
-              small
+              size="medium"
               text="Delete"
               type="button"
               onClick={() => {
@@ -120,14 +120,14 @@ export default function ProjectFormModal({
           )}
           <Button
             variant="secondary"
-            small
+            size="medium"
             text="Cancel"
             type="button"
             onClick={onClose}
           />
           <Button
             variant="primary"
-            small
+            size="medium"
             text={isEdit ? "Save Changes" : "Create Project"}
             type="submit"
             className="hover:shadow-none hover:opacity-90"

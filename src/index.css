@@ -44,13 +44,16 @@
     @apply text-2xl font-bold;
   }
   h2 {
-    @apply text-xl font-medium;
+    @apply text-2xl font-medium;
   }
   h3 {
     @apply text-lg font-normal;
   }
   h4 {
     @apply text-base font-normal;
+  }
+  label {
+    @apply table cursor-pointer;
   }
   .card {
     @apply border bg-surface border-border dark:bg-dark-surface dark:border-dark-border;
@@ -97,6 +100,7 @@ html {
   height: 100%; /* Pozwala na przekazanie 100% wysokości do #root */
   background-color: var(--color-bg);
   color: var(--color-text);
+  scroll-behavior: smooth;
 
   &.dark {
     background-color: var(--color-dark-bg);

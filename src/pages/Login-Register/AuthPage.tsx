@@ -61,6 +61,13 @@ export default function AuthPage({ mode }: AuthPageProps) {
 
     if (error) alert(error.message);
     else {
+      console.log("before session");
+      const {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        data: { session },
+      } = await supabase.auth.getSession();
+      console.log("session");
+
       if (data.user) {
         // save user to db
         const { error } = await supabase

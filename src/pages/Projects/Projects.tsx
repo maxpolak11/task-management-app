@@ -44,7 +44,7 @@ export default function ProjectsPage() {
           <Button
             variant="primaryTransparent"
             text="New Project"
-            small
+            size="medium"
             plusIcon
             onClick={newProjectModal}
           />

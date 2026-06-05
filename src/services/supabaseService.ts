@@ -17,6 +17,48 @@ export const api = {
   deleteWorkspace: (id: string) =>
     supabase.from("workspaces").delete().eq("id", id),
 
+  // --- Invitations ---
+  getInvitationsToMe: (userId: string) =>
+    supabase
+      .from("memberships")
+      .select(
+        `
+      id,
+      status,
+      user_id,
+      joined_at,
+      invited_by,
+      invited_by_profile:profiles!memberships_invited_by_fkey(
+        id,
+        display_name,
+        email,
+        avatar_url
+      )
+    `,
+      )
+      .eq("status", "pending")
+      .eq("user_id", userId),
+  getInvitationsFromMe: (userId: string) =>
+    supabase
+      .from("memberships")
+      .select(
+        `
+      id,
+      status,
+      user_id,
+      invited_by,
+      joined_at,
+      user_profile:profiles!memberships_user_id_fkey(
+        id,
+        display_name,
+        email,
+        avatar_url
+      )
+    `,
+      )
+      .eq("status", "pending")
+      .eq("invited_by", userId),
+
   // --- Memberships ---
   getMemberships: (workspaceId: string) =>
     supabase
@@ -36,11 +78,14 @@ export const api = {
       .eq("status", "accepted"),
   addMemberships: (data: Partial<Membership>) =>
     supabase.from("memberships").insert(data).select().single(),
-  checkUserExists: (emailOrUsername: string) =>
+  checkUserExists: (email: string) =>
+    supabase.from("profiles").select("id").eq("email", email).maybeSingle(),
+  checkInvitationExist: (activeWorkspaceId: string, user_id: string) =>
     supabase
-      .from("profiles")
-      .select("id")
-      .or(`display_name.eq.${emailOrUsername},email.eq.${emailOrUsername}`)
+      .from("memberships")
+      .select("status")
+      .eq("workspace_id", activeWorkspaceId)
+      .eq("user_id", user_id)
       .maybeSingle(),
   sendInvitation: (data: Partial<Membership>) =>
     supabase.from("memberships").upsert(data).select().single(),

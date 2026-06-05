@@ -1,30 +1,48 @@
-import { Plus, SendHorizontal } from "lucide-react";
+import {
+  Check,
+  Plus,
+  RotateCcw,
+  SendHorizontal,
+  Trash2,
+  X,
+} from "lucide-react";
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "primary" | "primaryTransparent" | "secondary" | "delete";
+  variant?: "primary" | "primaryTransparent" | "secondary" | "delete" | "green";
+  size?: "big" | "medium" | "small";
   text?: string;
   plusIcon?: boolean;
   sendIcon?: boolean;
-  small?: boolean;
+  deleteIcon?: boolean;
+  resendIcon?: boolean;
+  checkIcon?: boolean;
   header?: boolean;
+  cancelIcon?: boolean;
 };
 
 export default function Button({
   plusIcon = false,
   sendIcon = false,
-  small = false,
+  deleteIcon = false,
+  resendIcon = false,
+  checkIcon = false,
+  cancelIcon = false,
+  size = "big",
   header = false,
   text = "",
   variant = "primary",
   className = "",
   ...props
 }: ButtonProps) {
-  const padding = small ? "px-6 py-2.5" : "px-8 py-3";
+  const sizes = {
+    big: "px-8 py-3 text-sm font-medium",
+    medium: "px-6 py-2.5 text-sm font-medium",
+    small: "px-4 py-2 text-xs font-normal",
+  };
 
   const base = header
-    ? "text-sm font-medium h-11 inline-flex items-center justify-center gap-2 rounded-lg transition duration-200 cursor-pointer px-3 py-0"
-    : "inline-flex items-center justify-center gap-2 rounded-xl font-bold transition duration-200 cursor-pointer " +
-      padding;
+    ? "h-11 inline-flex items-center justify-center gap-2 rounded-lg transition duration-200 cursor-pointer px-3 py-0"
+    : "inline-flex items-center justify-center gap-2 rounded-xl font-bold transition duration-200 cursor-pointer ";
 
   const variants = {
     primary:
@@ -35,14 +53,20 @@ export default function Button({
       "border font-medium border-border dark:border-dark-border bg-bg dark:bg-dark-surface hover:bg-surface dark:hover:bg-dark-bg",
     delete:
       "font-medium border border-red dark:border-dark-border text-red bg-bg dark:bg-dark-surface hover:bg-surface dark:hover:bg-dark-bg hover:border-red",
+    green:
+      "font-medium border border-green/15 dark:border-dark-green/15 text-green bg-bg dark:bg-dark-surface hover:bg-surface dark:hover:bg-dark-bg hover:border-green",
   };
 
   return (
     <button
-      className={`${base} ${variants[variant]} ${padding} ${className}`}
+      className={`${base} ${variants[variant]} ${sizes[size]} ${className}`}
       {...props}
     >
       {plusIcon && <Plus className="w-4.5 h-4.5 stroke-[2.5]" />}
+      {deleteIcon && <Trash2 className="w-4 h-4 stroke-2" />}
+      {resendIcon && <RotateCcw className="w-4 h-4 stroke-2" />}
+      {checkIcon && <Check className="w-4 h-4 stroke-2" />}
+      {cancelIcon && <X className="w-4 h-4 stroke-2" />}
       {text}
       {sendIcon && <SendHorizontal className="w-4.5 h-4.5 stroke-[2.5] ml-2" />}
     </button>

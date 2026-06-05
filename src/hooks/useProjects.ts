@@ -8,7 +8,9 @@ export function useProjects(workspaceId: string | null) {
 
   // LOAD
   const loadProjects = async (workspaceId: string) => {
-    if (!workspaceId) return;
+    if (!workspaceId) {
+      return { projects: [] };
+    }
 
     const { data } = await api.getProjects(workspaceId);
     setProjects(data ?? []);

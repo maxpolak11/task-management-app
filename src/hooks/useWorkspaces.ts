@@ -13,6 +13,7 @@ export function useWorkspaces(userId: string | null) {
     const { data, error } = await api.getWorkspaces(userId);
     if (error) console.log(error);
     setWorkspaces(data ?? []);
+    console.log(data);
     return data ?? [];
   };
 

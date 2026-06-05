@@ -4,6 +4,7 @@ import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 
 import { STATUS_STYLES } from "../../constants/statusStyles";
 import { useAppData } from "../../context/AppDataProvider";
+import { formatTimeAgo } from "../../utils/formatters";
 import CustomTooltip from "./CustomTooltip";
 import EmptyDashboard from "./EmptyDashboard";
 import StatCard from "./StatCard";
@@ -43,20 +44,6 @@ export default function Dashboard() {
   }, [tasks]);
 
   // Format time ago - on Recent Activity
-  const formatTimeAgo = (dateString: string) => {
-    const now = new Date();
-    const updated = new Date(dateString);
-    const diffInSeconds = Math.floor(
-      (now.getTime() - updated.getTime()) / 1000,
-    );
-
-    if (diffInSeconds < 60) return "Just now";
-    if (diffInSeconds < 3600)
-      return `${Math.floor(diffInSeconds / 60)} min ago`;
-    if (diffInSeconds < 86400)
-      return `${Math.floor(diffInSeconds / 3600)}h ago`;
-    return updated.toLocaleDateString(); // Dla starszych niż 24h pokaże datę
-  };
 
   if (appDataLoading) {
     return;

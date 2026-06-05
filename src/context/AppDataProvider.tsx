@@ -66,6 +66,8 @@ type AppDataContextType = {
   setActiveWorkspaceId: (id: string | null) => void;
 
   memberships: Membership[];
+  invitationsToMe: Membership[];
+  invitationsFromMe: Membership[];
 
   addTask: (data: Partial<Task>) => Promise<void>;
   deleteTask: (id: number) => Promise<void>;
@@ -86,6 +88,7 @@ const AppDataContext = createContext<AppDataContextType | null>(null);
 export const AppDataProvider = ({ children }: PropsWithChildren) => {
   const { user } = useAuth();
   const [appDataLoading, setAppDataLoading] = useState(true);
+  const [initialized, setInitialized] = useState(false);
 
   // activeProjectId/activeWorkspaceId is state, returns localStorage
   const [activeProjectId, setActiveProjectId] = useLocalStorageState<
@@ -104,15 +107,18 @@ export const AppDataProvider = ({ children }: PropsWithChildren) => {
     deleteWorkspace,
   } = useWorkspaces(user?.id ?? null);
 
-  const { memberships } = useMemberships(activeWorkspaceId);
+  const { memberships, invitationsToMe, invitationsFromMe } = useMemberships(
+    activeWorkspaceId ?? null,
+    user?.id ?? null,
+  );
 
   const { projects, setProjects, addProject, updateProject, deleteProject } =
-    useProjects(activeWorkspaceId);
+    useProjects(activeWorkspaceId ?? null);
 
   const { tasks, setTasks, addTask, updateTask, deleteTask } = useTasks(
     user?.id ?? null,
-    activeWorkspaceId,
-    activeProjectId,
+    activeWorkspaceId ?? null,
+    activeProjectId ?? null,
   );
 
   // Realtime
@@ -124,13 +130,19 @@ export const AppDataProvider = ({ children }: PropsWithChildren) => {
   useEffect(() => {
     if (!workspaces.length) return;
 
+    if (!initialized) {
+      setActiveWorkspaceId(workspaces[0].id);
+      setInitialized(true);
+      return;
+    }
+
     if (
       !activeWorkspaceId ||
       !workspaces.some((w) => w.id === activeWorkspaceId)
     ) {
       setActiveWorkspaceId(workspaces[0].id);
     }
-  }, [workspaces, activeWorkspaceId]);
+  }, [workspaces, activeWorkspaceId, initialized]);
 
   // set projects
   useEffect(() => {
@@ -145,9 +157,9 @@ export const AppDataProvider = ({ children }: PropsWithChildren) => {
   useEffect(() => {
     if (!user) return;
 
-    const ready = workspaces.length > 0;
+    const isReady = !!user && workspaces.length > 0;
 
-    if (ready) {
+    if (isReady) {
       setAppDataLoading(false);
     }
   }, [user, workspaces]);
@@ -168,20 +180,14 @@ export const AppDataProvider = ({ children }: PropsWithChildren) => {
     });
   }, [projects, tasks]);
 
-  // console.log({
-  //   user,
-  //   workspaces,
-  //   memberships,
-  //   projects,
-  //   tasks,
-  // });
-
   return (
     <AppDataContext.Provider
       value={{
         workspaces,
         projects: projectsWithStats,
         memberships,
+        invitationsToMe,
+        invitationsFromMe,
         tasks,
         appDataLoading,
         activeProjectId,

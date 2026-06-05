@@ -32,6 +32,7 @@ export async function bootstrapUser(userId: string) {
     workspace_id: workspace.id,
     user_id: userId,
     role: "owner",
+    status: "accepted",
   });
 
   if (membershipError) {

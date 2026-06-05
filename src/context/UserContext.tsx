@@ -37,7 +37,6 @@ export function UserProvider({ children }: { children: ReactNode }) {
   const fetchUser = useCallback(async () => {
     if (!user?.id) return;
     if (currentUserIdRef.current === user.id) return;
-
     currentUserIdRef.current = user.id;
     setUserLoading(true);
 

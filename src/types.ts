@@ -34,12 +34,12 @@ export interface Task {
 
 export type Membership = {
   workspace_id?: string;
-  role: string;
+  role?: string;
   user_id: string;
   email: string;
   display_name: string;
   avatar_url: string | null;
-  invitation_display?: string;
   status?: string;
   invited_by?: string;
+  joined_at?: string;
 };

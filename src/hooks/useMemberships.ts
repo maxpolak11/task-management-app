@@ -3,8 +3,69 @@ import { useEffect, useState } from "react";
 import { api } from "../services/supabaseService";
 import { type Membership } from "../types";
 
-export function useMemberships(workspaceId: string | null) {
+export function useMemberships(
+  workspaceId: string | null,
+  userId: string | null,
+) {
   const [memberships, setMemberships] = useState<Membership[]>([]);
+  const [invitationsFromMe, setInvitationsFromMe] = useState<Membership[]>([]);
+  const [invitationsToMe, setInvitationsToMe] = useState<Membership[]>([]);
+
+  // Load Invitations
+  const loadInvitations = async (userId: string) => {
+    if (!userId) return;
+
+    // 1. Invitations To Me
+    const { data: toMeData, error: toMeError } =
+      await api.getInvitationsToMe(userId);
+    if (toMeError) {
+      console.log("loadMemberships getInvitationsFromMe error: ", toMeError);
+    }
+
+    const formattedInvitationsToMe =
+      toMeData?.map((m) => {
+        const profile = Array.isArray(m.invited_by_profile)
+          ? m.invited_by_profile[0]
+          : m.invited_by_profile;
+
+        return {
+          user_id: profile.id,
+          email: profile.email,
+          display_name: profile.display_name,
+          avatar_url: profile.avatar_url,
+          joined_at: m.joined_at,
+          invited_by: m.invited_by,
+          status: m.status,
+        };
+      }) ?? [];
+    setInvitationsToMe(formattedInvitationsToMe);
+
+    // 2. Invitations From Me
+    const { data, error } = await api.getInvitationsFromMe(userId);
+    if (error) {
+      console.log("loadMemberships getInvitationsFromMe error: ", error);
+    }
+
+    const formatted =
+      data?.map((m) => {
+        const profile = Array.isArray(m.user_profile)
+          ? m.user_profile[0]
+          : m.user_profile;
+
+        return {
+          user_id: profile.id,
+          email: profile.email,
+          display_name: profile.display_name,
+          avatar_url: profile.avatar_url,
+          joined_at: m.joined_at,
+          invited_by: m.invited_by,
+          status: m.status,
+        };
+      }) ?? [];
+
+    setInvitationsFromMe(formatted);
+    return data ?? [];
+  };
 
   // LOAD
   const loadMemberships = async (workspaceId: string) => {
@@ -12,8 +73,10 @@ export function useMemberships(workspaceId: string | null) {
 
     const { data, error } = await api.getMemberships(workspaceId);
 
-    console.log("MEMBERSHIPS RAW", { data, error, workspaceId });
-    if (error) console.log("loadMemberships error:", error);
+    // console.log("MEMBERSHIPS RAW", { data, error, workspaceId });
+    if (error) {
+      console.log("loadMemberships error: ", error);
+    }
 
     const formatted =
       data?.map((m) => {
@@ -29,7 +92,8 @@ export function useMemberships(workspaceId: string | null) {
       }) ?? [];
 
     setMemberships(formatted);
-    console.log("MEMBERSHIPS", formatted);
+
+    // console.log("MEMBERSHIPS", formatted);
     return data ?? [];
   };
 
@@ -41,18 +105,24 @@ export function useMemberships(workspaceId: string | null) {
 
   // load on workspaceId change
   useEffect(() => {
-    if (!workspaceId) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (!workspaceId || !userId) {
       setMemberships([]);
+      setInvitationsToMe([]);
+      setInvitationsFromMe([]);
       return;
     }
 
     loadMemberships(workspaceId);
-  }, [workspaceId]);
+    loadInvitations(userId);
+  }, [workspaceId, userId]);
 
   return {
     memberships,
     setMemberships,
+    invitationsFromMe,
+    setInvitationsFromMe,
+    invitationsToMe,
+    setInvitationsToMe,
     //addWorkspace,
     //updateWorkspace,
     //deleteWorkspace,

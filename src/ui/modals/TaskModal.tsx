@@ -1,10 +1,12 @@
+import { useRef } from "react";
+
 import { type ModalState } from "../../App.tsx";
 import { useAppData } from "../../context/AppDataProvider";
 import { useUser } from "../../context/UserContext";
 import { type Task } from "../../types.ts";
 import Button from "../Button";
+import { InputSelectArrow, InputSelectCalendar } from "../InputSelectArrow.tsx";
 import { ModalWrapper } from "./ModalWrapper.tsx";
-
 type Props = {
   modal: ModalState;
   onClose: () => void;
@@ -20,8 +22,19 @@ function TaskModal({ modal, onClose, taskToEdit }: Props) {
     activeWorkspaceId,
   } = useAppData();
   const { userProfile } = useUser();
+  const dateInputRef = useRef<HTMLInputElement>(null);
 
   if (modal.type !== "task") return null;
+
+  const handleOpenPicker = () => {
+    // Bezpieczne wywołanie showPicker (funkcja działa w nowoczesnych przeglądarkach)
+    if (
+      dateInputRef.current &&
+      typeof dateInputRef.current.showPicker === "function"
+    ) {
+      dateInputRef.current.showPicker();
+    }
+  };
 
   const isEdit = !!taskToEdit;
 
@@ -110,29 +123,47 @@ function TaskModal({ modal, onClose, taskToEdit }: Props) {
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2">
             <label className="text-sm pl-1 mb-1 block">Priority</label>
-            <select
-              name="priority"
-              className="input appearance-none cursor-pointer"
-              defaultValue={formData.priority}
-            >
-              <option value="Low">Low</option>
-              <option value="Medium">Medium</option>
-              <option value="High">High</option>
-            </select>
+            <div className="relative">
+              <select
+                name="priority"
+                className="input appearance-none cursor-pointer"
+                defaultValue={formData.priority}
+              >
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+              </select>
+              <InputSelectArrow />
+            </div>
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm ml-1">Due Date</label>
-            <input
-              name="due_date"
-              type="date"
-              className="input scheme-dark cursor-pointer"
-              defaultValue={
-                formData.due_date
-                  ? new Date(formData.due_date).toISOString().split("T")[0]
-                  : new Date().toISOString().split("T")[0]
-              }
-            />
+            <label className="block cursor-pointer" onClick={handleOpenPicker}>
+              <span className="text-sm ml-1">Due Date</span>
+
+              <div className="relative">
+                <input
+                  ref={dateInputRef}
+                  name="due_date"
+                  type="date"
+                  className="input scheme-dark cursor-pointer w-full"
+                  defaultValue={
+                    formData.due_date
+                      ? new Date(formData.due_date).toISOString().split("T")[0]
+                      : new Date().toISOString().split("T")[0]
+                  }
+                  // Kliknięcie w sam input też otworzy picker:
+                  onClick={(e) => {
+                    e.stopPropagation(); // Zapobiega podwójnemu wywołaniu z labela
+                    handleOpenPicker();
+                  }}
+                />
+                {/* Jeśli to jest dekoracyjna ikonka, daj jej pointer-events-none */}
+                <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2">
+                  <InputSelectCalendar />
+                </div>
+              </div>
+            </label>
           </div>
         </div>
 
@@ -148,10 +179,15 @@ function TaskModal({ modal, onClose, taskToEdit }: Props) {
                 defaultValue={formData.assignee}
               >
                 <option value={userProfile?.display_name?.toString()}>
-                  {userProfile?.display_name}
+                  {userProfile?.display_name
+                    ? userProfile.display_name.length > 12
+                      ? userProfile?.display_name?.substring(0, 12) + "..."
+                      : userProfile?.display_name
+                    : "unassigned"}
                 </option>
                 <option value="Jane Smith">Jane Smith</option>
               </select>
+              <InputSelectArrow />
               <div className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 bg-yellow-500 rounded-full flex items-center justify-center text-[10px] text-black font-bold">
                 MP
               </div>
@@ -194,23 +230,7 @@ function TaskModal({ modal, onClose, taskToEdit }: Props) {
                   Done
                 </option>
               </select>
-
-              {/* Customowa strzałka */}
-              <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none transition-colors text-muted dark:text-dark-muted group-hover:text-text dark:group-hover:text-dark-text">
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M19 9l-7 7-7-7"
-                  />
-                </svg>
-              </div>
+              <InputSelectArrow />
             </div>
           </div>
         </div>
@@ -220,7 +240,7 @@ function TaskModal({ modal, onClose, taskToEdit }: Props) {
           {isEdit && (
             <Button
               variant="delete"
-              small
+              size="medium"
               text="Delete"
               type="button"
               onClick={() => {
@@ -231,14 +251,14 @@ function TaskModal({ modal, onClose, taskToEdit }: Props) {
           )}
           <Button
             variant="secondary"
-            small
+            size="medium"
             text="Cancel"
             type="button"
             onClick={onClose}
           />
           <Button
             variant="primary"
-            small
+            size="medium"
             text={isEdit ? "Save Changes" : "Create Task"}
             type="submit"
             className="hover:shadow-none hover:opacity-90"

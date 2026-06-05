@@ -104,7 +104,7 @@ export default function WorkspaceFormModal({
           {isEdit && (
             <Button
               variant="delete"
-              small
+              size="medium"
               text="Delete"
               type="button"
               onClick={() => {
@@ -115,14 +115,14 @@ export default function WorkspaceFormModal({
           )}
           <Button
             variant="secondary"
-            small
+            size="medium"
             text="Cancel"
             type="button"
             onClick={onClose}
           />
           <Button
             variant="primary"
-            small
+            size="medium"
             text={isEdit ? "Save Changes" : "Create Workspace"}
             type="submit"
             className="hover:shadow-none hover:opacity-90"

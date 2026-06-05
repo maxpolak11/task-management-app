@@ -1,5 +1,5 @@
 import {
-  Calendar,
+  CalendarDays,
   ChevronRight,
   ClipboardList,
   Folder,
@@ -27,10 +27,11 @@ interface SidebarProps {
 function Sidebar({ openTaskModal, openWorkspaceModal }: SidebarProps) {
   const { activeWorkspaceId, workspaces } = useAppData();
   const activeWorkspace = workspaces.find((p) => p.id === activeWorkspaceId);
+  console.log(activeWorkspaceId);
 
   return (
     <>
-      <aside className="w-64 px-6 pt-10 pb-10 dark:bg-dark-surface bg-surface hidden md:flex flex-col">
+      <aside className="w-64 px-6 py-7 dark:bg-dark-surface bg-surface hidden md:flex flex-col">
         <NavLink to="/">
           <h2 className="flex items-center text-3xl font-bold mb-4 tracking-wider">
             <AppLogo className="inline-block w-10 mr-4 text-primary dark:text-dark-primary" />
@@ -96,7 +97,7 @@ function Sidebar({ openTaskModal, openWorkspaceModal }: SidebarProps) {
             <span>Kanban Board</span>
           </NavLink>
           <NavLink to="/calendar" className={getLinkClass}>
-            <Calendar size={18} />
+            <CalendarDays size={18} />
             <span>Calendar</span>
           </NavLink>
           <NavLink to="/team" className={getLinkClass}>
