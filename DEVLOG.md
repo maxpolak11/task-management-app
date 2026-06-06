@@ -1,8 +1,33 @@
+## 2026-06-06
+
+### Done:
+
+- Complete rework of app to use Zustand and TanQuery, 70% complete
+- useSelectionSync.ts -> New hook that sets active workspace and project
+- All hooks updated with new TanQuery/Zustand logic
+- AppDataProvider.tsx -> Cleared up to only function as "glue" for data
+- After logout, clear zustand localStorage
+- If user is logged in, redirect from /login and /register to /home
+
+### To Do:
+
+- Dashboard stats should actually use real data
+- Projects page -> tasks count not implemented
+- All modals should depend on Zustand and not Props (maybe?)
+
+### Problems:
+
+- Same with register, plus 406 error in console
+
 ## 2026-06-05
 
 ### Do Zrobienia
 
 - Team -> zaimplementować invited_by
+- Next.js
+- TanStack Query
+- Zustand
+- Testy (Vitest/Jest + Testing Library)
 
 ### Zrobione
 

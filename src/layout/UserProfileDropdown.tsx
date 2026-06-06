@@ -1,5 +1,6 @@
 import { ChevronDown, LogOut, User } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { NavLink } from "react-router-dom";
 
 import { useAuth } from "../context/AuthContext";
 import { useUser } from "../context/UserContext";
@@ -72,7 +73,9 @@ export const UserProfileDropdown = () => {
           {/* /profile link button */}
           <button className="flex items-center w-full space-x-2 px-3 py-2 text-sm hover:bg-border dark:hover:bg-dark-border rounded-lg transition-colors">
             <User className="w-4 h-4" />
-            <a href="/profile">Your Profile</a>
+            <NavLink to="/profile" onClick={() => setIsOpen(!isOpen)}>
+              Your Profile
+            </NavLink>
           </button>
 
           {/* Logout */}

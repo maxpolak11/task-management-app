@@ -2,7 +2,8 @@ import { Plus } from "lucide-react";
 import React from "react";
 
 import { type ModalState } from "../../App";
-import { useAppData } from "../../context/AppDataProvider";
+import { useWorkspaces } from "../../hooks/useWorkspaces.ts";
+import { useUIStore } from "../../store/useUIStore.ts";
 import ModalButton from "./ModalButton";
 import { ModalWrapper } from "./ModalWrapper.tsx";
 
@@ -13,7 +14,8 @@ type Props = {
 };
 
 export const WorkspaceModal = ({ modal, onClose, setModal }: Props) => {
-  const { activeWorkspaceId, workspaces } = useAppData();
+  const activeWorkspaceId = useUIStore((state) => state.activeWorkspaceId);
+  const { workspaces } = useWorkspaces();
   const activeWorkspace = workspaces.find((p) => p.id === activeWorkspaceId);
 
   if (modal.type !== "workspace") return null;

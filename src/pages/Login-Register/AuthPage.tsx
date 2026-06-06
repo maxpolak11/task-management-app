@@ -63,19 +63,25 @@ export default function AuthPage({ mode }: AuthPageProps) {
     else {
       console.log("before session");
       const {
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         data: { session },
       } = await supabase.auth.getSession();
-      console.log("session");
+
+      if (!session) console.log("no session");
+      console.log("after session");
 
       if (data.user) {
+        console.log("add user to profiles before ");
+
         // save user to db
         const { error } = await supabase
           .from("profiles")
           .insert([{ id: data.user.id, display_name: name, email: email }]);
 
+        console.log("add user to profiles after ");
+
         // boostrap user (workspace, project, membership)
         await bootstrapUser(data.user.id);
+        console.log("after bootstrap");
 
         if (error)
           console.log(error.message + ", " + data.user.id + ", " + name);

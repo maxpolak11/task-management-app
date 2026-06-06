@@ -2,8 +2,7 @@
 import { useState } from "react";
 import { Outlet } from "react-router-dom";
 
-import { useAppData } from "./context/AppDataProvider";
-import PreloaderSkeletons from "./layout/PreloaderSkeletons";
+// import PreloaderSkeletons from "./layout/PreloaderSkeletons";
 import SettingsBar from "./layout/SettingsBar";
 import Sidebar from "./layout/Sidebar";
 import ScrollToHash from "./router/ScrollToHash"; // ścieżka do komponentu
@@ -24,7 +23,6 @@ export type ModalState =
   | { type: null };
 
 function App() {
-  const { appDataLoading } = useAppData();
   const [modal, setModal] = useState<ModalState>({ type: null });
 
   return (
@@ -32,11 +30,6 @@ function App() {
       <ScrollToHash />
       <div id="content" className="flex">
         <Sidebar
-          openTaskModal={() =>
-            setModal({
-              type: "task",
-            })
-          }
           openWorkspaceModal={() =>
             setModal({
               type: "workspace",
@@ -47,28 +40,14 @@ function App() {
           <SettingsBar setModal={setModal} />
           <Outlet
             context={{
-              openTaskModal: (task: Task) =>
-                setModal({
-                  type: "task",
-                  data: task,
-                }),
               newProjectModal: () =>
                 setModal({
                   type: "project-form",
                   data: undefined,
                 }),
-              openTeamModal: () =>
-                setModal({
-                  type: "team",
-                  data: undefined,
-                }),
             }}
           />
-          <TaskModal
-            modal={modal}
-            onClose={() => setModal({ type: null })}
-            taskToEdit={modal.type === "task" ? modal.data : null}
-          />
+          <TaskModal />
           <WorkspaceModal
             setModal={setModal}
             modal={modal}
@@ -91,7 +70,7 @@ function App() {
             onClose={() => setModal({ type: "project" })}
             projectToEdit={modal.type === "project-form" ? modal.data : null}
           />
-          {appDataLoading && <PreloaderSkeletons />}
+          {/*appDataLoading && <PreloaderSkeletons />*/}
         </main>
       </div>
     </>

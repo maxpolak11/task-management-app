@@ -8,6 +8,8 @@ type AuthContextType = {
   loading: boolean;
   signOut: () => Promise<void>;
 };
+import { queryClient } from "../lib/queryClient";
+import { useUIStore } from "../store/useUIStore";
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -35,9 +37,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // logout
   const signOut = async () => {
-    localStorage.removeItem("activeWorkspaceId");
-    localStorage.removeItem("activeProjectId");
     await supabase.auth.signOut();
+
+    // 🔥 reset UI state
+    useUIStore.getState().resetUI();
+
+    // 🔥 reset server state (TanStack Query)
+    queryClient.clear();
   };
 
   return (

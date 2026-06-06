@@ -1,5 +1,5 @@
 import { type ModalState } from "../../App";
-import { useAppData } from "../../context/AppDataProvider.tsx";
+import { useUIStore } from "../../store/useUIStore";
 import { type Project, type Workspace } from "../../types.ts";
 import Button from "../Button";
 
@@ -16,7 +16,11 @@ export default function ModalButton({
   setModal,
 }: ModalButtonProps) {
   const activeStyles = active ? "border-primary dark:border-dark-primary" : "";
-  const { setActiveWorkspaceId, setActiveProjectId } = useAppData();
+  const setActiveWorkspaceId = useUIStore(
+    (state) => state.setActiveWorkspaceId,
+  );
+
+  const setActiveProjectId = useUIStore((state) => state.setActiveProjectId);
 
   return (
     <div className="flex items-center w-full gap-4">
@@ -25,7 +29,10 @@ export default function ModalButton({
           !active
             ? project
               ? () => setActiveProjectId(project.id)
-              : () => setActiveWorkspaceId(workspace?.id || "")
+              : () => {
+                  setActiveWorkspaceId(workspace?.id || "");
+                  setActiveProjectId(null);
+                }
             : undefined
         }
         className={`flex grow items-center gap-4  p-3 card rounded-xl transition-all text-left bg-surface dark:bg-dark-surface hover:border-primary dark:hover:border-dark-primary ${activeStyles}`}

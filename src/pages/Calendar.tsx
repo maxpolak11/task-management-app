@@ -11,21 +11,18 @@ import {
   subMonths,
 } from "date-fns";
 import { useState } from "react";
-import { useOutletContext } from "react-router-dom";
 
 import { STATUS_STYLES } from "../constants/statusStyles";
-import {
-  type openTaskModalContext,
-  useAppData,
-} from "../context/AppDataProvider";
+import { useTasks } from "../hooks/useTasks";
 import Header, { headerStyles } from "../layout/Header";
+import { useUIStore } from "../store/useUIStore";
 import Button from "../ui/Button";
 
 const Calendar = () => {
-  const { openTaskModal } = useOutletContext<openTaskModalContext>();
+  const openTaskModal = useUIStore((s) => s.openTaskModal);
 
   // POBIERAMY DANE TUTAJ
-  const { appDataLoading, tasks } = useAppData();
+  const { tasks } = useTasks();
   const [currentMonth, setCurrentMonth] = useState(new Date());
   // Stany dla modali (edycja/dodawanie)
 
@@ -49,9 +46,6 @@ const Calendar = () => {
   const isMonthEmpty = tasksInCurrentMonth.length === 0;
 
   const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-  if (appDataLoading) {
-    return;
-  }
 
   return (
     <div className="h-full flex flex-col">

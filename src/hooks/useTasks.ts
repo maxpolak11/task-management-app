@@ -1,27 +1,31 @@
-import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { useAuth } from "../context/AuthContext";
 import { api } from "../services/supabaseService";
+import { useUIStore } from "../store/useUIStore";
 import type { Task } from "../types";
 
-export function useTasks(
-  userId: string | null,
-  workspaceId: string | null,
-  projectId: string | null,
-) {
-  const [tasks, setTasks] = useState<Task[]>([]);
+export function useTasks() {
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
+  const queryClient = useQueryClient();
+  const activeWorkspaceId = useUIStore((state) => state.activeWorkspaceId);
+  const activeProjectId = useUIStore((state) => state.activeProjectId);
 
-  // LOAD
-  const loadTasks = async (
-    userId: string,
-    workspaceId: string,
-    projectId: string,
-  ) => {
-    if (!userId || !workspaceId || !projectId) return;
+  const { data: tasks = [] } = useQuery({
+    queryKey: ["tasks", activeWorkspaceId, activeProjectId],
+    queryFn: async () => {
+      if (!userId || !activeWorkspaceId || !activeProjectId) return [];
 
-    const { data } = await api.getTasks(userId, workspaceId, projectId);
-    setTasks(data ?? []);
-    return data ?? [];
-  };
+      const { data } = await api.getTasks(
+        userId,
+        activeWorkspaceId,
+        activeProjectId,
+      );
+      return data ?? [];
+    },
+    enabled: !!userId && !!activeWorkspaceId && !!activeProjectId,
+  });
 
   // ADD
   const addTask = async (taskData: Partial<Task>) => {
@@ -32,13 +36,20 @@ export function useTasks(
       user_id: userId,
     });
     if (!error && data) {
-      setTasks((prev) => [data, ...prev]);
+      queryClient.setQueryData(
+        ["tasks", activeWorkspaceId, activeProjectId],
+        (old: Task[] = []) => [data, ...old],
+      );
     }
   };
 
   // UPDATE
   const updateTask = async (id: number, data: Partial<Task>) => {
-    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, ...data } : t)));
+    queryClient.setQueryData(
+      ["tasks", activeWorkspaceId, activeProjectId],
+      (old: Task[] = []) =>
+        old.map((t) => (t.id === id ? { ...t, ...data } : t)),
+    );
 
     const { error } = await api.updateTask(id, data);
 
@@ -49,31 +60,29 @@ export function useTasks(
 
   // DELETE
   const deleteTask = async (id: number) => {
-    const prev = tasks;
+    const previous = queryClient.getQueryData<Task[]>([
+      "tasks",
+      activeWorkspaceId,
+      activeProjectId,
+    ]);
 
-    setTasks((t) => t.filter((task) => task.id !== id));
+    queryClient.setQueryData(
+      ["tasks", activeWorkspaceId, activeProjectId],
+      (old: Task[] = []) => old.filter((task) => task.id !== id),
+    );
 
     const { error } = await api.deleteTask(id);
 
     if (error) {
-      setTasks(prev); // rollback
+      queryClient.setQueryData(
+        ["tasks", activeWorkspaceId, activeProjectId],
+        previous,
+      );
     }
   };
 
-  // refetch tasks if projects / workspaces change
-  useEffect(() => {
-    if (!userId || !workspaceId || !projectId) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setTasks([]);
-      return;
-    }
-
-    loadTasks(userId, workspaceId, projectId);
-  }, [userId, workspaceId, projectId]);
-
   return {
     tasks,
-    setTasks,
     addTask,
     updateTask,
     deleteTask,

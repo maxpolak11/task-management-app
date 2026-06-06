@@ -9,29 +9,18 @@ import {
   useSensors,
 } from "@dnd-kit/core";
 import { useState } from "react";
-import { useOutletContext } from "react-router-dom";
 
-import {
-  type openTaskModalContext,
-  useAppData,
-} from "../../context/AppDataProvider";
+import { useTasks } from "../../hooks/useTasks.ts";
+import { useUIStore } from "../../store/useUIStore";
 import type { Task, TaskStatus } from "../../types.ts";
 import EmptyKanban from "./EmptyKanban";
 import KanbanBoard from "./KanbanBoard";
 import { SortableTask } from "./SortableTask";
 
-// import {
-//   arrayMove,
-//   SortableContext,
-//   sortableKeyboardCoordinates,
-//   verticalListSortingStrategy,
-// } from "@dnd-kit/sortable";
-
 const Kanban = () => {
-  const { tasks, appDataLoading, updateTask } = useAppData();
+  const { tasks, updateTask } = useTasks();
+  const openTaskModal = useUIStore((s) => s.openTaskModal);
 
-  // open task to edit
-  const { openTaskModal } = useOutletContext<openTaskModalContext>();
   const handleEditClick = (task: Task) => {
     openTaskModal(task);
   };
@@ -99,10 +88,6 @@ const Kanban = () => {
     }
 
     setActiveTask(null);
-  }
-
-  if (appDataLoading && tasks.length === 0) {
-    return;
   }
 
   if (!tasks || tasks.length === 0) {

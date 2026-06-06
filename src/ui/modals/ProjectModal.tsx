@@ -2,7 +2,8 @@ import { Plus } from "lucide-react";
 import React from "react";
 
 import { type ModalState } from "../../App";
-import { useAppData } from "../../context/AppDataProvider";
+import { useProjects } from "../../hooks/useProjects.ts";
+import { useUIStore } from "../../store/useUIStore";
 import ModalButton from "./ModalButton";
 import { ModalWrapper } from "./ModalWrapper.tsx";
 
@@ -13,7 +14,8 @@ type Props = {
 };
 
 export const ProjectModal = ({ modal, onClose, setModal }: Props) => {
-  const { projects, activeProjectId } = useAppData();
+  const activeProjectId = useUIStore((state) => state.activeProjectId);
+  const { projects } = useProjects();
 
   if (modal.type !== "project") return null;
 

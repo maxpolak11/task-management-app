@@ -1,13 +1,15 @@
 import { ChevronDown, FolderKanban } from "lucide-react";
 
 import { type ModalState } from "../App";
-import { useAppData } from "../context/AppDataProvider";
+import { useProjects } from "../hooks/useProjects";
+import { useUIStore } from "../store/useUIStore";
 
 type Props = {
   setModal: React.Dispatch<React.SetStateAction<ModalState>>;
 };
 export default function ProjectSwitcher({ setModal }: Props) {
-  const { activeProjectId, projects } = useAppData();
+  const activeProjectId = useUIStore((state) => state.activeProjectId);
+  const { projects } = useProjects();
   const activeProject = projects.find((p) => p.id === activeProjectId);
 
   return (

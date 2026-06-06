@@ -11,15 +11,24 @@ import Projects from "../pages/Projects/Projects";
 import Tasks from "../pages/Tasks";
 import Team from "../pages/Team";
 import { ProtectedRoute } from "./ProtectedRoute";
+import { PublicRoute } from "./PublicRoute";
 
 export const router = createBrowserRouter([
   {
     path: "/login",
-    element: <LoginPage />,
+    element: (
+      <PublicRoute>
+        <LoginPage />
+      </PublicRoute>
+    ),
   },
   {
     path: "/register",
-    element: <RegisterPage />,
+    element: (
+      <PublicRoute>
+        <RegisterPage />
+      </PublicRoute>
+    ),
   },
   {
     element: <ProtectedRoute />, // 1. Najpierw sprawdzamy czy zalogowany

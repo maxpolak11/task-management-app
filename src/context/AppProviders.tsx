@@ -1,9 +1,3 @@
-// App providers to add in main.tsx:
-//  <AppProviders>
-//    <RouterProvider router={router} />
-//  </AppProviders>
-
-import { AppDataProvider } from "./AppDataProvider";
 import { AuthProvider } from "./AuthContext";
 import { ThemeProvider } from "./ThemeContext";
 import { UserProvider } from "./UserContext";
@@ -16,9 +10,7 @@ export default function AppProviders({
   return (
     <AuthProvider>
       <UserProvider>
-        <ThemeProvider>
-          <AppDataProvider>{children}</AppDataProvider>
-        </ThemeProvider>
+        <ThemeProvider>{children}</ThemeProvider>
       </UserProvider>
     </AuthProvider>
   );

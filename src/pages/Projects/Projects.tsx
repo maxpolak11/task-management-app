@@ -1,6 +1,6 @@
 import { useOutletContext } from "react-router-dom";
 
-import { useAppData } from "../../context/AppDataProvider";
+import { useProjects } from "../../hooks/useProjects";
 import Header from "../../layout/Header";
 import Button from "../../ui/Button";
 import { ProjectCard } from "./ProjectCard";
@@ -10,10 +10,9 @@ type OutletContextType = {
 };
 
 export default function ProjectsPage() {
-  const { projects, appDataLoading } = useAppData();
+  const { projects } = useProjects();
   const { newProjectModal } = useOutletContext<OutletContextType>();
 
-  if (appDataLoading) return;
   return (
     <>
       <Header heading="Projects" />

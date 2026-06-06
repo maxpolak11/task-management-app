@@ -1,4 +1,4 @@
-import { type RealtimePostgresChangesPayload } from "@supabase/supabase-js"; // 1. Import typu
+import { type RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 import { useEffect } from "react";
 
 import { supabase } from "../../lib/supabase";

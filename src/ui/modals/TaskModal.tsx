@@ -1,30 +1,22 @@
 import { useRef } from "react";
 
-import { type ModalState } from "../../App.tsx";
-import { useAppData } from "../../context/AppDataProvider";
 import { useUser } from "../../context/UserContext";
+import { useTasks } from "../../hooks/useTasks.ts";
+import { useUIStore } from "../../store/useUIStore.ts";
 import { type Task } from "../../types.ts";
 import Button from "../Button";
 import { InputSelectArrow, InputSelectCalendar } from "../InputSelectArrow.tsx";
 import { ModalWrapper } from "./ModalWrapper.tsx";
-type Props = {
-  modal: ModalState;
-  onClose: () => void;
-  taskToEdit?: Task | null;
-};
 
-function TaskModal({ modal, onClose, taskToEdit }: Props) {
-  const {
-    addTask,
-    updateTask,
-    deleteTask,
-    activeProjectId,
-    activeWorkspaceId,
-  } = useAppData();
+function TaskModal() {
+  const { taskModalOpen, taskToEdit, closeTaskModal } = useUIStore();
+  const { addTask, updateTask, deleteTask } = useTasks();
   const { userProfile } = useUser();
   const dateInputRef = useRef<HTMLInputElement>(null);
+  const activeWorkspaceId = useUIStore((state) => state.activeWorkspaceId);
+  const activeProjectId = useUIStore((state) => state.activeProjectId);
 
-  if (modal.type !== "task") return null;
+  if (!taskModalOpen) return null;
 
   const handleOpenPicker = () => {
     // Bezpieczne wywołanie showPicker (funkcja działa w nowoczesnych przeglądarkach)
@@ -84,14 +76,14 @@ function TaskModal({ modal, onClose, taskToEdit }: Props) {
     } else {
       addTask(newFormData);
     }
-    onClose();
+    closeTaskModal();
   };
 
   return (
     <ModalWrapper
-      modal={modal}
+      modal={{ type: "task" }}
       type="task"
-      onClose={onClose}
+      onClose={closeTaskModal}
       header={isEdit ? "Edit Task" : "Create New Task"}
     >
       <form onSubmit={handleSubmit} className="space-y-5">
@@ -146,7 +138,7 @@ function TaskModal({ modal, onClose, taskToEdit }: Props) {
                   ref={dateInputRef}
                   name="due_date"
                   type="date"
-                  className="input scheme-dark cursor-pointer w-full"
+                  className="input scheme-light dark:scheme-dark cursor-pointer w-full [&::-webkit-calendar-picker-indicator]:hidden "
                   defaultValue={
                     formData.due_date
                       ? new Date(formData.due_date).toISOString().split("T")[0]
@@ -159,7 +151,7 @@ function TaskModal({ modal, onClose, taskToEdit }: Props) {
                   }}
                 />
                 {/* Jeśli to jest dekoracyjna ikonka, daj jej pointer-events-none */}
-                <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2">
+                <div className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2">
                   <InputSelectCalendar />
                 </div>
               </div>
@@ -245,7 +237,7 @@ function TaskModal({ modal, onClose, taskToEdit }: Props) {
               type="button"
               onClick={() => {
                 deleteTask(taskToEdit.id);
-                onClose();
+                closeTaskModal();
               }}
             />
           )}
@@ -254,7 +246,7 @@ function TaskModal({ modal, onClose, taskToEdit }: Props) {
             size="medium"
             text="Cancel"
             type="button"
-            onClick={onClose}
+            onClick={closeTaskModal}
           />
           <Button
             variant="primary"

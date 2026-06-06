@@ -1,6 +1,7 @@
 import { type ModalState } from "../../App";
-import { useAppData } from "../../context/AppDataProvider";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/AuthContext.tsx";
+import { useProjects } from "../../hooks/useProjects.ts";
+import { useUIStore } from "../../store/useUIStore.ts";
 import { type Project } from "../../types.ts";
 import Button from "../Button";
 import { ModalWrapper } from "./ModalWrapper.tsx";
@@ -16,14 +17,10 @@ export default function ProjectFormModal({
   onClose,
   projectToEdit,
 }: Props) {
-  const {
-    addProject,
-    updateProject,
-    deleteProject,
-    activeWorkspaceId,
-    projects,
-  } = useAppData();
+  const { addProject, updateProject, deleteProject, projects } = useProjects();
   const { user } = useAuth();
+  const userId = user?.id;
+  const activeWorkspaceId = useUIStore((state) => state.activeWorkspaceId);
 
   if (modal.type !== "project-form") return null;
 
@@ -47,13 +44,13 @@ export default function ProjectFormModal({
       name: SubmittedData.get("name") as string,
       description: SubmittedData.get("description") as string,
       workspace_id: activeWorkspaceId || "",
-      owner_id: user?.id,
+      owner_id: userId || undefined,
     };
 
     if (!newFormData.name) return;
 
     if (isEdit) {
-      updateProject(projectToEdit.id, newFormData);
+      updateProject({ id: projectToEdit.id, data: newFormData });
     } else {
       addProject(newFormData);
     }

@@ -1,6 +1,6 @@
 import { type ModalState } from "../../App.tsx";
-import { useAppData } from "../../context/AppDataProvider";
 import { useAuth } from "../../context/AuthContext";
+import { useWorkspaces } from "../../hooks/useWorkspaces.ts";
 import { type Workspace } from "../../types.ts";
 import Button from "../Button";
 import { ModalWrapper } from "./ModalWrapper.tsx";
@@ -17,7 +17,7 @@ export default function WorkspaceFormModal({
   workspaceToEdit,
 }: Props) {
   const { addWorkspace, updateWorkspace, deleteWorkspace, workspaces } =
-    useAppData();
+    useWorkspaces();
   const { user } = useAuth();
 
   if (modal.type !== "workspace-form") return null;
@@ -47,7 +47,7 @@ export default function WorkspaceFormModal({
     if (!newFormData.name) return;
 
     if (isEdit) {
-      updateWorkspace(workspaceToEdit.id, newFormData);
+      updateWorkspace({ id: workspaceToEdit.id, data: newFormData });
     } else {
       addWorkspace(newFormData);
     }

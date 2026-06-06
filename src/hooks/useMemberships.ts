@@ -1,130 +1,122 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 
+import { useAuth } from "../context/AuthContext";
 import { api } from "../services/supabaseService";
-import { type Membership } from "../types";
+import { useUIStore } from "../store/useUIStore";
+import type { Membership } from "../types";
 
-export function useMemberships(
-  workspaceId: string | null,
-  userId: string | null,
-) {
-  const [memberships, setMemberships] = useState<Membership[]>([]);
-  const [invitationsFromMe, setInvitationsFromMe] = useState<Membership[]>([]);
-  const [invitationsToMe, setInvitationsToMe] = useState<Membership[]>([]);
+export function useMemberships() {
+  const activeWorkspaceId = useUIStore((state) => state.activeWorkspaceId);
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
 
-  // Load Invitations
-  const loadInvitations = async (userId: string) => {
-    if (!userId) return;
+  // =========================
+  // MEMBERSHIPS (workspace scoped)
+  // =========================
+  const membershipsQuery = useQuery({
+    queryKey: ["memberships", activeWorkspaceId],
+    queryFn: async () => {
+      if (!activeWorkspaceId) return [];
 
-    // 1. Invitations To Me
-    const { data: toMeData, error: toMeError } =
-      await api.getInvitationsToMe(userId);
-    if (toMeError) {
-      console.log("loadMemberships getInvitationsFromMe error: ", toMeError);
-    }
+      const { data, error } = await api.getMemberships(activeWorkspaceId);
 
-    const formattedInvitationsToMe =
-      toMeData?.map((m) => {
-        const profile = Array.isArray(m.invited_by_profile)
-          ? m.invited_by_profile[0]
-          : m.invited_by_profile;
+      if (error) throw error;
 
-        return {
-          user_id: profile.id,
-          email: profile.email,
-          display_name: profile.display_name,
-          avatar_url: profile.avatar_url,
-          joined_at: m.joined_at,
-          invited_by: m.invited_by,
-          status: m.status,
-        };
-      }) ?? [];
-    setInvitationsToMe(formattedInvitationsToMe);
+      const formatted: Membership[] =
+        data?.map((m) => {
+          const profile = Array.isArray(m.profile) ? m.profile[0] : m.profile;
 
-    // 2. Invitations From Me
-    const { data, error } = await api.getInvitationsFromMe(userId);
-    if (error) {
-      console.log("loadMemberships getInvitationsFromMe error: ", error);
-    }
+          return {
+            role: m.role,
+            user_id: profile.user_id,
+            email: profile.email,
+            display_name: profile.display_name,
+            avatar_url: profile.avatar_url,
+          };
+        }) ?? [];
 
-    const formatted =
-      data?.map((m) => {
-        const profile = Array.isArray(m.user_profile)
-          ? m.user_profile[0]
-          : m.user_profile;
+      return formatted;
+    },
+    enabled: !!activeWorkspaceId,
+  });
 
-        return {
-          user_id: profile.id,
-          email: profile.email,
-          display_name: profile.display_name,
-          avatar_url: profile.avatar_url,
-          joined_at: m.joined_at,
-          invited_by: m.invited_by,
-          status: m.status,
-        };
-      }) ?? [];
+  // =========================
+  // INVITATIONS TO ME (user scoped)
+  // =========================
+  const invitationsToMeQuery = useQuery({
+    queryKey: ["invitationsToMe", userId],
+    queryFn: async () => {
+      if (!userId) return [];
 
-    setInvitationsFromMe(formatted);
-    return data ?? [];
-  };
+      const { data, error } = await api.getInvitationsToMe(userId);
 
-  // LOAD
-  const loadMemberships = async (workspaceId: string) => {
-    if (!workspaceId) return;
+      if (error) throw error;
 
-    const { data, error } = await api.getMemberships(workspaceId);
+      return (
+        data?.map((m) => {
+          const profile = Array.isArray(m.invited_by_profile)
+            ? m.invited_by_profile[0]
+            : m.invited_by_profile;
 
-    // console.log("MEMBERSHIPS RAW", { data, error, workspaceId });
-    if (error) {
-      console.log("loadMemberships error: ", error);
-    }
+          return {
+            user_id: profile.id,
+            email: profile.email,
+            display_name: profile.display_name,
+            avatar_url: profile.avatar_url,
+            joined_at: m.joined_at,
+            invited_by: m.invited_by,
+            status: m.status,
+          };
+        }) ?? []
+      );
+    },
+    enabled: !!userId,
+  });
 
-    const formatted =
-      data?.map((m) => {
-        const profile = Array.isArray(m.profile) ? m.profile[0] : m.profile;
+  // =========================
+  // INVITATIONS FROM ME (user scoped)
+  // =========================
+  const invitationsFromMeQuery = useQuery({
+    queryKey: ["invitationsFromMe", userId],
+    queryFn: async () => {
+      if (!userId) return [];
 
-        return {
-          role: m.role,
-          user_id: profile.user_id,
-          email: profile.email,
-          display_name: profile.display_name,
-          avatar_url: profile.avatar_url,
-        };
-      }) ?? [];
+      const { data, error } = await api.getInvitationsFromMe(userId);
 
-    setMemberships(formatted);
+      if (error) throw error;
 
-    // console.log("MEMBERSHIPS", formatted);
-    return data ?? [];
-  };
+      return (
+        data?.map((m) => {
+          const profile = Array.isArray(m.user_profile)
+            ? m.user_profile[0]
+            : m.user_profile;
 
-  // ADD
+          return {
+            user_id: profile.id,
+            email: profile.email,
+            display_name: profile.display_name,
+            avatar_url: profile.avatar_url,
+            joined_at: m.joined_at,
+            invited_by: m.invited_by,
+            status: m.status,
+          };
+        }) ?? []
+      );
+    },
+    enabled: !!userId,
+  });
 
-  // UPDATE
-
-  // DELETE
-
-  // load on workspaceId change
-  useEffect(() => {
-    if (!workspaceId || !userId) {
-      setMemberships([]);
-      setInvitationsToMe([]);
-      setInvitationsFromMe([]);
-      return;
-    }
-
-    loadMemberships(workspaceId);
-    loadInvitations(userId);
-  }, [workspaceId, userId]);
-
+  // =========================
+  // API
+  // =========================
   return {
-    memberships,
-    setMemberships,
-    invitationsFromMe,
-    setInvitationsFromMe,
-    invitationsToMe,
-    setInvitationsToMe,
-    //addWorkspace,
-    //updateWorkspace,
-    //deleteWorkspace,
+    memberships: membershipsQuery.data ?? [],
+    invitationsToMe: invitationsToMeQuery.data ?? [],
+    invitationsFromMe: invitationsFromMeQuery.data ?? [],
+
+    isLoading:
+      membershipsQuery.isLoading ||
+      invitationsToMeQuery.isLoading ||
+      invitationsFromMeQuery.isLoading,
   };
 }

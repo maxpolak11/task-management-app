@@ -1,18 +1,15 @@
 import { useState } from "react";
-import { useOutletContext } from "react-router-dom";
 
 import { STATUS_STYLES } from "../constants/statusStyles";
-import {
-  type openTaskModalContext,
-  useAppData,
-} from "../context/AppDataProvider";
+import { useTasks } from "../hooks/useTasks";
 import Header from "../layout/Header";
+import { useUIStore } from "../store/useUIStore";
 import { EmptyState } from "../ui/EmptyStates";
 
 type Filter = "all" | "todo" | "inprogress" | "review" | "done";
 
 function Tasks() {
-  const { tasks, appDataLoading } = useAppData();
+  const { tasks } = useTasks();
   const [filter, setFilter] = useState<Filter>("all");
 
   const filteredTasks =
@@ -28,11 +25,9 @@ function Tasks() {
 
   // Add / Edit Modal State
 
-  const { openTaskModal } = useOutletContext<openTaskModalContext>();
+  const openTaskModal = useUIStore((s) => s.openTaskModal);
 
-  if (appDataLoading) {
-    return;
-  } else if (tasks.length === 0) {
+  if (tasks.length === 0) {
     return (
       <>
         <EmptyState type="tasks" onAction={() => openTaskModal()} />

@@ -2,12 +2,12 @@ import { ClipboardList, Users } from "lucide-react";
 import type { ReactElement } from "react";
 import { NavLink } from "react-router-dom";
 
+import { useUIStore } from "../../store/useUIStore";
 import { ModalWrapper } from "../../ui/modals/ModalWrapper";
 
 interface QuickStartProps {
   isOpen: boolean;
   onClose: () => void;
-  onCreateTask: () => void;
 }
 
 type QuickStartButtonProps = {
@@ -19,11 +19,8 @@ type QuickStartButtonProps = {
   };
 };
 
-export const QuickStartModal = ({
-  isOpen,
-  onClose,
-  onCreateTask,
-}: QuickStartProps) => {
+export const QuickStartModal = ({ isOpen, onClose }: QuickStartProps) => {
+  const openTaskModal = useUIStore((s) => s.openTaskModal);
   if (!isOpen) return null;
 
   const actions = [
@@ -32,7 +29,7 @@ export const QuickStartModal = ({
       description: "Start tracking your progress immediately.",
       icon: <ClipboardList className="primary-text" />,
       onClick: () => {
-        onCreateTask();
+        openTaskModal();
         onClose();
       },
     },
@@ -40,10 +37,7 @@ export const QuickStartModal = ({
       title: "Invite your team",
       description: "Collaboration is better. Add members to your space.",
       icon: <Users className="blue-text" />,
-      onClick: () => {
-        //openTeamModal();
-        // onClose();
-      },
+      onClick: () => {},
     },
   ];
 

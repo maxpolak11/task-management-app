@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 
 import { STATUS_STYLES } from "../../constants/statusStyles";
-import { useAppData } from "../../context/AppDataProvider";
+import { useTasks } from "../../hooks/useTasks";
 import { formatTimeAgo } from "../../utils/formatters";
 import CustomTooltip from "./CustomTooltip";
 import EmptyDashboard from "./EmptyDashboard";
@@ -19,7 +19,7 @@ const chartData = [
 ];
 
 export default function Dashboard() {
-  const { tasks, appDataLoading } = useAppData();
+  const { tasks } = useTasks();
 
   // Get all, completed, in progress, overdue counts
   const recentTasks = useMemo(() => {
@@ -43,11 +43,7 @@ export default function Dashboard() {
     });
   }, [tasks]);
 
-  // Format time ago - on Recent Activity
-
-  if (appDataLoading) {
-    return;
-  } else if (tasks.length === 0) {
+  if (tasks.length === 0) {
     return <EmptyDashboard />;
   } else {
     return (

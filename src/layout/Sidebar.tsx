@@ -10,7 +10,8 @@ import {
 } from "lucide-react";
 import { NavLink, type NavLinkRenderProps } from "react-router-dom";
 
-import { useAppData } from "../context/AppDataProvider";
+import { useWorkspaces } from "../hooks/useWorkspaces";
+import { useUIStore } from "../store/useUIStore";
 import Button from "../ui/Button";
 import { AppLogo } from "./Logo";
 
@@ -20,14 +21,14 @@ const getLinkClass = ({ isActive }: NavLinkRenderProps) =>
   }`;
 
 interface SidebarProps {
-  openTaskModal: () => void;
   openWorkspaceModal: () => void;
 }
 
-function Sidebar({ openTaskModal, openWorkspaceModal }: SidebarProps) {
-  const { activeWorkspaceId, workspaces } = useAppData();
+function Sidebar({ openWorkspaceModal }: SidebarProps) {
+  const openTaskModal = useUIStore((s) => s.openTaskModal);
+  const { workspaces } = useWorkspaces();
+  const activeWorkspaceId = useUIStore((state) => state.activeWorkspaceId);
   const activeWorkspace = workspaces.find((p) => p.id === activeWorkspaceId);
-  console.log(activeWorkspaceId);
 
   return (
     <>
@@ -73,7 +74,7 @@ function Sidebar({ openTaskModal, openWorkspaceModal }: SidebarProps) {
               variant="primaryTransparent"
               text="New Task"
               plusIcon
-              onClick={openTaskModal}
+              onClick={() => openTaskModal()}
               className="w-full py-2.5"
             />
             <div className="mt-7 border-b border-border dark:border-dark-border"></div>

@@ -1,12 +1,11 @@
 import { Plus } from "lucide-react";
-import { useOutletContext } from "react-router-dom";
 
-import { type openTaskModalContext } from "../../context/AppDataProvider";
 import Header from "../../layout/Header";
+import { useUIStore } from "../../store/useUIStore";
 import { columns } from "./KanbanBoard";
 
 export default function EmptyKanban() {
-  const { openTaskModal } = useOutletContext<openTaskModalContext>();
+  const openTaskModal = useUIStore((s) => s.openTaskModal);
 
   return (
     <div className="">

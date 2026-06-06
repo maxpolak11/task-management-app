@@ -1,61 +1,168 @@
-import { useEffect, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { useAuth } from "../context/AuthContext";
 import { api } from "../services/supabaseService";
 import type { Workspace } from "../types";
 
-export function useWorkspaces(userId: string | null) {
-  const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
+type UpdateWorkspaceArgs = {
+  id: string;
+  data: Partial<Workspace>;
+};
 
-  // LOAD
-  const loadWorkspaces = async (userId: string) => {
-    if (!userId) return;
+export function useWorkspaces() {
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
+  const queryClient = useQueryClient();
 
-    const { data, error } = await api.getWorkspaces(userId);
-    if (error) console.log(error);
-    setWorkspaces(data ?? []);
-    console.log(data);
-    return data ?? [];
+  const queryKey = ["workspaces", userId] as const;
+
+  // =========================
+  // QUERY
+  // =========================
+  const workspacesQuery = useQuery({
+    queryKey,
+    queryFn: async () => {
+      if (!userId) return [];
+
+      const { data, error } = await api.getWorkspaces(userId);
+
+      if (error) throw error;
+      return data ?? [];
+    },
+    enabled: !!userId,
+  });
+
+  // =========================
+  // ADD WORKSPACE
+  // =========================
+  const addWorkspaceMutation = useMutation({
+    mutationFn: async (data: Partial<Workspace>) => {
+      const { data: created, error } = await api.addWorkspace(data);
+
+      if (error || !created) throw error;
+
+      return created;
+    },
+
+    onMutate: async (newWorkspace) => {
+      await queryClient.cancelQueries({ queryKey });
+
+      const previous = queryClient.getQueryData<Workspace[]>(queryKey);
+
+      const tempId = crypto.randomUUID();
+
+      const tempWorkspace = {
+        id: tempId,
+        ...(newWorkspace as Partial<Workspace>),
+      } as Workspace;
+
+      queryClient.setQueryData<Workspace[]>(queryKey, (old = []) => [
+        ...old,
+        tempWorkspace,
+      ]);
+
+      return { previous, tempId };
+    },
+
+    onError: (_err, _vars, context) => {
+      queryClient.setQueryData(queryKey, context?.previous);
+    },
+
+    onSuccess: (created, _vars, context) => {
+      queryClient.setQueryData<Workspace[]>(queryKey, (old = []) =>
+        old.map((w) => (w.id === context?.tempId ? created : w)),
+      );
+    },
+
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey });
+    },
+  });
+
+  // =========================
+  // UPDATE WORKSPACE
+  // =========================
+  const updateWorkspaceMutation = useMutation({
+    mutationFn: async ({ id, data }: UpdateWorkspaceArgs) => {
+      const { data: updated, error } = await api.updateWorkspace(id, data);
+
+      if (error || !updated) throw error;
+
+      return updated;
+    },
+
+    onMutate: async ({ id, data }) => {
+      await queryClient.cancelQueries({ queryKey });
+
+      const previous = queryClient.getQueryData<Workspace[]>(queryKey);
+
+      queryClient.setQueryData<Workspace[]>(queryKey, (old = []) =>
+        old.map((w) => (w.id === id ? { ...w, ...data } : w)),
+      );
+
+      return { previous };
+    },
+
+    onError: (_err, _vars, context) => {
+      queryClient.setQueryData(queryKey, context?.previous);
+    },
+
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey });
+    },
+  });
+
+  // =========================
+  // DELETE WORKSPACE
+  // =========================
+  const deleteWorkspaceMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await api.deleteWorkspace(id);
+
+      if (error) throw error;
+
+      return id;
+    },
+
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey });
+
+      const previous = queryClient.getQueryData<Workspace[]>(queryKey);
+
+      queryClient.setQueryData<Workspace[]>(queryKey, (old = []) =>
+        old.filter((w) => w.id !== id),
+      );
+
+      return { previous };
+    },
+
+    onError: (_err, _id, context) => {
+      queryClient.setQueryData(queryKey, context?.previous);
+    },
+
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey });
+    },
+  });
+
+  // =========================
+  // WRAPPERS
+  // =========================
+  const updateWorkspace = (args: UpdateWorkspaceArgs) =>
+    updateWorkspaceMutation.mutateAsync(args);
+
+  const deleteWorkspace = async (id: string): Promise<void> => {
+    await deleteWorkspaceMutation.mutateAsync(id);
   };
 
-  // ADD
-  const addWorkspace = async (data: Partial<Workspace>) => {
-    const { data: newWs, error } = await api.addWorkspace(data);
-
-    if (error || !newWs) return null;
-
-    setWorkspaces((prev) => [...prev, newWs]);
-    return newWs;
-  };
-
-  // UPDATE
-  const updateWorkspace = async (id: string, data: Partial<Workspace>) => {
-    const { data: updated, error } = await api.updateWorkspace(id, data);
-
-    if (!error && updated) {
-      setWorkspaces((prev) => prev.map((w) => (w.id === id ? updated : w)));
-    }
-  };
-
-  // DELETE
-  const deleteWorkspace = async (id: string) => {
-    const { error } = await api.deleteWorkspace(id);
-
-    if (!error) {
-      setWorkspaces((prev) => prev.filter((w) => w.id !== id));
-    }
-  };
-
-  // LOAD ON USER CHANGE
-  useEffect(() => {
-    if (!userId) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    loadWorkspaces(userId as string);
-  }, [userId]);
-
+  // =========================
+  // RETURN
+  // =========================
   return {
-    workspaces,
-    setWorkspaces,
-    addWorkspace,
+    workspaces: workspacesQuery.data ?? [],
+    isLoading: workspacesQuery.isLoading,
+
+    addWorkspace: addWorkspaceMutation.mutateAsync,
     updateWorkspace,
     deleteWorkspace,
   };

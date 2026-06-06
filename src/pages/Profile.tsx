@@ -1,13 +1,11 @@
 import { useNavigate } from "react-router-dom";
 
-import { useAppData } from "../context/AppDataProvider";
 import { useUser } from "../context/UserContext";
 import Header from "../layout/Header";
 import { supabase } from "../lib/supabase";
 import Button from "../ui/Button";
 
 export default function Profile() {
-  const { appDataLoading } = useAppData();
   const { userProfile } = useUser();
   const navigate = useNavigate();
 
@@ -36,30 +34,26 @@ export default function Profile() {
     navigate("/");
   };
 
-  if (appDataLoading) {
-    return;
-  } else {
-    return (
-      <>
-        <Header heading="Profile" />
-        <div className="card rounded-lg p-6">
-          <h4>Todo:</h4>
-          <ul className="list-disc list-inside mb-4 mt-2">
-            <li>Change Password</li>
-            <li>Change Display Name</li>
-            <li>Change Email</li>
-            <li>Add Avatar</li>
-          </ul>
+  return (
+    <>
+      <Header heading="Profile" />
+      <div className="card rounded-lg p-6">
+        <h4>Todo:</h4>
+        <ul className="list-disc list-inside mb-4 mt-2">
+          <li>Change Password</li>
+          <li>Change Display Name</li>
+          <li>Change Email</li>
+          <li>Add Avatar</li>
+        </ul>
 
-          <h4 className="mb-2">Delete Account</h4>
-          <Button
-            onClick={deleteAccount}
-            variant="delete"
-            text="Delete Account"
-            size="medium"
-          />
-        </div>
-      </>
-    );
-  }
+        <h4 className="mb-2">Delete Account</h4>
+        <Button
+          onClick={deleteAccount}
+          variant="delete"
+          text="Delete Account"
+          size="medium"
+        />
+      </div>
+    </>
+  );
 }
