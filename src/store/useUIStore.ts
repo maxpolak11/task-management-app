@@ -3,7 +3,7 @@ import { persist } from "zustand/middleware";
 
 import type { Task } from "../types";
 
-type UIState = {
+export type UIState = {
   activeWorkspaceId: string | null;
   activeProjectId: string | null;
 

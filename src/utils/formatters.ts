@@ -1,6 +1,8 @@
 export const formatTimeAgo = (dateString: string) => {
   const now = new Date();
   const updated = new Date(dateString);
+  if (isNaN(updated.getTime())) return "";
+
   const diffInSeconds = Math.floor((now.getTime() - updated.getTime()) / 1000);
 
   if (diffInSeconds < 60) return "Just now";

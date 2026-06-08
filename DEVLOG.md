@@ -1,7 +1,14 @@
+## 2026-06-08
+
+### Done:
+
+- Implemented testing for formatters.ts and ProjectSwitcher.tsx
+
 ## 2026-06-06
 
 ### Done:
 
+- Fixed On register not loading data, plus 406 error in console (sometimes)
 - Complete rework of app to use Zustand and TanQuery, 70% complete
 - useSelectionSync.ts -> New hook that sets active workspace and project
 - All hooks updated with new TanQuery/Zustand logic
@@ -14,10 +21,19 @@
 - Dashboard stats should actually use real data
 - Projects page -> tasks count not implemented
 - All modals should depend on Zustand and not Props (maybe?)
+- Google Analytics
+- Preloading skeletons
+- After invitation sent, display it in pending invitations
+
+- przycisk + w kalendarzu po najechaniu na dzień bez tasków
+- responsywność
+- EmptyKanban open task with selected status
+- pagination
+- Search
 
 ### Problems:
 
-- Same with register, plus 406 error in console
+- After loging out and new registration old user name still display in navbar
 
 ## 2026-06-05
 

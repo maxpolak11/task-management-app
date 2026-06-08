@@ -37,23 +37,29 @@ export function UserProvider({ children }: { children: ReactNode }) {
   const fetchUser = useCallback(async () => {
     if (!user?.id) return;
     if (currentUserIdRef.current === user.id) return;
-    currentUserIdRef.current = user.id;
+
     setUserLoading(true);
 
-    const { data: profile } = await supabase
+    const { data: profile, error } = await supabase
       .from("profiles")
       .select("display_name, avatar_url")
       .eq("id", user.id)
-      .single();
+      .maybeSingle();
 
-    setUserProfile({
-      id: user.id,
-      email: user.email,
-      display_name: profile?.display_name || null,
-      avatar_url: profile?.avatar_url || null,
-    });
+    if (!profile || error) {
+      currentUserIdRef.current = null;
+    } else {
+      currentUserIdRef.current = user.id;
+      setUserProfile({
+        id: user.id,
+        email: user.email,
+        display_name: profile?.display_name || null,
+        avatar_url: profile?.avatar_url || null,
+      });
 
-    setUserLoading(false);
+      setUserLoading(false);
+    }
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
 

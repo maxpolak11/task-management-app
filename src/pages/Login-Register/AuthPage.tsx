@@ -2,6 +2,7 @@ import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 
+import { queryClient } from "../../lib/queryClient";
 import { supabase } from "../../lib/supabase";
 import { bootstrapUser } from "../../services/bootstrapUser";
 
@@ -61,48 +62,52 @@ export default function AuthPage({ mode }: AuthPageProps) {
 
     if (error) alert(error.message);
     else {
-      console.log("before session");
       const {
         data: { session },
       } = await supabase.auth.getSession();
 
       if (!session) console.log("no session");
-      console.log("after session");
 
       if (data.user) {
-        console.log("add user to profiles before ");
-
         // save user to db
-        const { error } = await supabase
+        const { data: profile, error } = await supabase
           .from("profiles")
-          .insert([{ id: data.user.id, display_name: name, email: email }]);
+          .insert([
+            {
+              id: data.user.id,
+              display_name: name,
+              email,
+            },
+          ])
+          .select()
+          .single();
 
-        console.log("add user to profiles after ");
+        if (error) {
+          console.error(error, profile);
+        }
 
         // boostrap user (workspace, project, membership)
         await bootstrapUser(data.user.id);
-        console.log("after bootstrap");
 
         if (error)
           console.log(error.message + ", " + data.user.id + ", " + name);
-      }
 
-      // sign in
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
+        await queryClient.refetchQueries({
+          queryKey: ["profiles"],
+        });
 
-      // go home, or display error
-      if (error) alert(error.message);
-      else {
+        await queryClient.refetchQueries({
+          queryKey: ["workspaces"],
+        });
+
+        await queryClient.refetchQueries({
+          queryKey: ["projects"],
+        });
+
         navigate("/");
+        setLoading(false);
       }
-
-      setLoading(false);
     }
-
-    setLoading(false);
   };
 
   return (
